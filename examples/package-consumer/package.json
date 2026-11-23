@@ -1,0 +1,13 @@
+{
+  "name": "twin-sdk-package-consumer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite --host 127.0.0.1", "build": "tsc --noEmit && vite build" },
+  "dependencies": {
+    "@twin/contracts": "file:../../artifacts/packages/twin-contracts-0.1.0.tgz",
+    "@twin/runtime": "file:../../artifacts/packages/twin-runtime-0.1.0.tgz",
+    "@twin/sdk": "file:../../artifacts/packages/twin-sdk-0.1.0.tgz"
+  },
+  "devDependencies": { "typescript": "5.8.3", "vite": "7.1.2" }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@twin/demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "dependencies": { "@twin/contracts": "0.1.0", "@twin/sdk": "0.1.0", "vue": "3.5.18" }
+}

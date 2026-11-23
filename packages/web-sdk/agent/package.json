@@ -1,0 +1,8 @@
+{
+  "name": "@twin/web-sdk/agent",
+  "private": true,
+  "main": "../dist/twin-agent.cjs.js",
+  "module": "../dist/twin-agent.esm.js",
+  "types": "../dist/twin-agent.d.ts",
+  "sideEffects": false
+}

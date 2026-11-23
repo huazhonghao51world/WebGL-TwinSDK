@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Twin SDK package consumer</title></head>
+<body style="margin:0;background:#101c2c;color:#dce7f3;font:14px system-ui">
+  <form id="login" style="height:64px;display:flex;align-items:center;gap:12px;padding:12px 20px">
+    <strong>独立 SDK 包消费示例</strong>
+    <input id="key" type="password" placeholder="本机访问码" required />
+    <button type="submit">登录并加载已发布场景</button>
+    <span id="status" role="status"></span>
+  </form>
+  <div id="viewer" style="height:calc(100vh - 64px)"></div>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>

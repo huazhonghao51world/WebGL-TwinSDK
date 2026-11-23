@@ -1,0 +1,27 @@
+{
+  "name": "@twin/web-sdk",
+  "version": "0.6.2",
+  "description": "Twin 3D Web SDK: render a published case by delivery code and build business features on top of the viewer API. Includes the scene AI agent (@twin/web-sdk/agent).",
+  "license": "UNLICENSED",
+  "main": "./dist/twin-web-sdk.cjs.js",
+  "module": "./dist/twin-web-sdk.esm.js",
+  "types": "./dist/twin-web-sdk.d.ts",
+  "unpkg": "./dist/twin-web-sdk.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/twin-web-sdk.d.ts",
+      "import": "./dist/twin-web-sdk.esm.js",
+      "require": "./dist/twin-web-sdk.cjs.js"
+    },
+    "./agent": {
+      "types": "./dist/twin-agent.d.ts",
+      "import": "./dist/twin-agent.esm.js",
+      "require": "./dist/twin-agent.cjs.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "agent", "README.md", "CHANGELOG.md"],
+  "sideEffects": false,
+  "dependencies": { "@types/three": "0.180.0" },
+  "publishConfig": { "registry": "http://localhost:4873/" }
+}

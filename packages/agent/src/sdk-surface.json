@@ -1,0 +1,1126 @@
+{
+  "source": "packages/runtime/src/viewer.ts#TwinViewer",
+  "count": 160,
+  "apis": [
+    {
+      "api": "animations.getState",
+      "namespace": "animations",
+      "method": "getState",
+      "signature": "(): PlaybackState",
+      "doc": ""
+    },
+    {
+      "api": "animations.pause",
+      "namespace": "animations",
+      "method": "pause",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "animations.playClip",
+      "namespace": "animations",
+      "method": "playClip",
+      "signature": "(entityId: string, name: string, options?: { loop?: boolean; }): void",
+      "doc": ""
+    },
+    {
+      "api": "animations.resume",
+      "namespace": "animations",
+      "method": "resume",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "animations.seek",
+      "namespace": "animations",
+      "method": "seek",
+      "signature": "(timeMs: number): void",
+      "doc": ""
+    },
+    {
+      "api": "animations.setRate",
+      "namespace": "animations",
+      "method": "setRate",
+      "signature": "(rate: number): void",
+      "doc": ""
+    },
+    {
+      "api": "animations.stop",
+      "namespace": "animations",
+      "method": "stop",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "annotations.clear",
+      "namespace": "annotations",
+      "method": "clear",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "annotations.projectAnchor",
+      "namespace": "annotations",
+      "method": "projectAnchor",
+      "signature": "(ref: NodeRef): Anchor",
+      "doc": ""
+    },
+    {
+      "api": "annotations.set",
+      "namespace": "annotations",
+      "method": "set",
+      "signature": "(annotations: Annotation[]): void",
+      "doc": ""
+    },
+    {
+      "api": "authoring.attachGizmo",
+      "namespace": "authoring",
+      "method": "attachGizmo",
+      "signature": "(entityId: string, mode?: \"translate\" | \"rotate\" | \"scale\"): void",
+      "doc": ""
+    },
+    {
+      "api": "authoring.detachGizmo",
+      "namespace": "authoring",
+      "method": "detachGizmo",
+      "signature": "(): void",
+      "doc": "Exits gizmo mode (also: Esc). Changes already dragged are kept."
+    },
+    {
+      "api": "authoring.getGizmo",
+      "namespace": "authoring",
+      "method": "getGizmo",
+      "signature": "(): { entityId: string; mode: \"translate\" | \"rotate\" | \"scale\"; } | null",
+      "doc": ""
+    },
+    {
+      "api": "camera.clearCameraCuts",
+      "namespace": "camera",
+      "method": "clearCameraCuts",
+      "signature": "(): void",
+      "doc": "Ends camera cuts and returns to the view (and FOV) from before setCameraCuts."
+    },
+    {
+      "api": "camera.flyTo",
+      "namespace": "camera",
+      "method": "flyTo",
+      "signature": "(pose: Bookmark, durationMs?: number): Promise<void>",
+      "doc": ""
+    },
+    {
+      "api": "camera.focus",
+      "namespace": "camera",
+      "method": "focus",
+      "signature": "(target?: NodeRef | Entity | string | Array<Entity | string>, durationMs?: number): Promise<void>",
+      "doc": "wdpapi CameraControl.Focus: a node reference, an entity / eid, or a list of entities (union of bounds)."
+    },
+    {
+      "api": "camera.follow",
+      "namespace": "camera",
+      "method": "follow",
+      "signature": "(entity: Entity | string, options?: { durationMs?: number; }): Promise<void>",
+      "doc": "wdpapi Follow: keeps the camera offset to a moving entity. Exit with stopFollow()."
+    },
+    {
+      "api": "camera.getCameraCuts",
+      "namespace": "camera",
+      "method": "getCameraCuts",
+      "signature": "(): CameraCutsState | null",
+      "doc": ""
+    },
+    {
+      "api": "camera.getCollision",
+      "namespace": "camera",
+      "method": "getCollision",
+      "signature": "(): CameraCollision",
+      "doc": ""
+    },
+    {
+      "api": "camera.getFollow",
+      "namespace": "camera",
+      "method": "getFollow",
+      "signature": "(): { eid: string | null; } | null",
+      "doc": ""
+    },
+    {
+      "api": "camera.getGroundAdaption",
+      "namespace": "camera",
+      "method": "getGroundAdaption",
+      "signature": "(): { mode: \"none\" | \"avoid\" | \"keepHeight\"; }",
+      "doc": ""
+    },
+    {
+      "api": "camera.getKeyboard",
+      "namespace": "camera",
+      "method": "getKeyboard",
+      "signature": "(): { enabled: boolean; speed: number; }",
+      "doc": ""
+    },
+    {
+      "api": "camera.getLimits",
+      "namespace": "camera",
+      "method": "getLimits",
+      "signature": "(): ResolvedCameraLimits",
+      "doc": ""
+    },
+    {
+      "api": "camera.getMode",
+      "namespace": "camera",
+      "method": "getMode",
+      "signature": "(): CameraModeState",
+      "doc": ""
+    },
+    {
+      "api": "camera.getNodeCameras",
+      "namespace": "camera",
+      "method": "getNodeCameras",
+      "signature": "(entityId: string): NodeCameraInfo[]",
+      "doc": "Perspective cameras authored inside a model asset (glTF node.camera, e.g. UE CineCameraActor)."
+    },
+    {
+      "api": "camera.getPose",
+      "namespace": "camera",
+      "method": "getPose",
+      "signature": "(): Bookmark",
+      "doc": ""
+    },
+    {
+      "api": "camera.getSpeed",
+      "namespace": "camera",
+      "method": "getSpeed",
+      "signature": "(): { rotateSpeed: number; zoomSpeed: number; panSpeed: number; }",
+      "doc": ""
+    },
+    {
+      "api": "camera.isCollisionBoundsVisible",
+      "namespace": "camera",
+      "method": "isCollisionBoundsVisible",
+      "signature": "(): boolean",
+      "doc": ""
+    },
+    {
+      "api": "camera.isSelfRotating",
+      "namespace": "camera",
+      "method": "isSelfRotating",
+      "signature": "(): boolean",
+      "doc": ""
+    },
+    {
+      "api": "camera.move",
+      "namespace": "camera",
+      "method": "move",
+      "signature": "(options: { direction: \"forward\" | \"backward\" | \"left\" | \"right\" | \"up\" | \"down\"; distance: number; durationMs?: number; }): Promise<void>",
+      "doc": "wdpapi Move: translates camera and target together."
+    },
+    {
+      "api": "camera.playTour",
+      "namespace": "camera",
+      "method": "playTour",
+      "signature": "(bookmarks: Bookmark[], signal?: AbortSignal): Promise<void>",
+      "doc": ""
+    },
+    {
+      "api": "camera.resetCollision",
+      "namespace": "camera",
+      "method": "resetCollision",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "camera.resetLimits",
+      "namespace": "camera",
+      "method": "resetLimits",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "camera.resetPose",
+      "namespace": "camera",
+      "method": "resetPose",
+      "signature": "(durationMs?: number): Promise<void>",
+      "doc": "wdpapi ResetCameraPose: flies back to the scene start view (first scene bookmark, else the pose after load)."
+    },
+    {
+      "api": "camera.resetSpeed",
+      "namespace": "camera",
+      "method": "resetSpeed",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "camera.rotate",
+      "namespace": "camera",
+      "method": "rotate",
+      "signature": "(options: { direction: \"left\" | \"right\" | \"up\" | \"down\"; angle: number; durationMs?: number; }): Promise<void>",
+      "doc": "wdpapi Rotate: orbits the camera around the current target by an angle in degrees."
+    },
+    {
+      "api": "camera.setCameraCuts",
+      "namespace": "camera",
+      "method": "setCameraCuts",
+      "signature": "(options: CameraCutsOptions): CameraCutsState",
+      "doc": "Drives the view from cameras authored in a model (UE Sequencer camera cuts exported to GLB). Each frame the view copies the world pose (and vertical FOV) of the shot active at the entity's clip time (animations.getState().timeMs; 0 while no clip of this entity is playing), so pause / seek / rate stay in sync. Mouse navigation is suspended until clearCameraCuts(), which restores the previous view."
+    },
+    {
+      "api": "camera.setCollision",
+      "namespace": "camera",
+      "method": "setCollision",
+      "signature": "(options: Partial<CameraCollision>): CameraCollision",
+      "doc": "wdpapi SetCameraCollision: merged into the current settings."
+    },
+    {
+      "api": "camera.setGroundAdaption",
+      "namespace": "camera",
+      "method": "setGroundAdaption",
+      "signature": "(options: { mode: GroundAdaptionMode; }): void",
+      "doc": "wdpapi SetGroundAdaption: 'none' / 'avoid' (default, never below ground) / 'keepHeight' (keep clearance above terrain)."
+    },
+    {
+      "api": "camera.setKeyboard",
+      "namespace": "camera",
+      "method": "setKeyboard",
+      "signature": "(options: { enabled?: boolean; speed?: number; }): { enabled: boolean; speed: number; }",
+      "doc": "WASD / arrow keys pan the RTS camera (Q/E down/up, Shift faster). FPS/TPS always use the keyboard."
+    },
+    {
+      "api": "camera.setLimits",
+      "namespace": "camera",
+      "method": "setLimits",
+      "signature": "(limits: CameraLimits): ResolvedCameraLimits",
+      "doc": ""
+    },
+    {
+      "api": "camera.setMode",
+      "namespace": "camera",
+      "method": "setMode",
+      "signature": "(options?: SetCameraModeOptions | CameraMode): Promise<CameraModeState>",
+      "doc": "wdpapi SetCameraMode: 'RTS' orbit (default) / 'FPS' first person / 'TPS' third person. FPS/TPS: drag to look, WASD / arrows to move, Shift to run, Q/E down/up (FPS), wheel = step (FPS) or boom length (TPS)."
+    },
+    {
+      "api": "camera.setPose",
+      "namespace": "camera",
+      "method": "setPose",
+      "signature": "(pose: Bookmark): void",
+      "doc": ""
+    },
+    {
+      "api": "camera.setSpeed",
+      "namespace": "camera",
+      "method": "setSpeed",
+      "signature": "(speed: { rotateSpeed?: number; zoomSpeed?: number; panSpeed?: number; }): { rotateSpeed: number; zoomSpeed: number; panSpeed: number; }",
+      "doc": "wdpapi SetCameraSpeed: multipliers for mouse rotate / zoom / pan (default 1)."
+    },
+    {
+      "api": "camera.showCollisionBounds",
+      "namespace": "camera",
+      "method": "showCollisionBounds",
+      "signature": "(show?: boolean): void",
+      "doc": "wdpapi ShowCollisionBounds: draws the customPoints boundary."
+    },
+    {
+      "api": "camera.stop",
+      "namespace": "camera",
+      "method": "stop",
+      "signature": "(): void",
+      "doc": "Stops any camera flight / roam in progress (does not stop follow or self-rotation)."
+    },
+    {
+      "api": "camera.stopFollow",
+      "namespace": "camera",
+      "method": "stopFollow",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "camera.toggleSelfRotate",
+      "namespace": "camera",
+      "method": "toggleSelfRotate",
+      "signature": "(enabled?: boolean, options?: { speed?: number; direction?: \"Clockwise\" | \"CounterClockwise\"; }): void",
+      "doc": "wdpapi ToggleCameraSelfRotate: continuous orbit around the target. Call with false to exit."
+    },
+    {
+      "api": "clipping.clear",
+      "namespace": "clipping",
+      "method": "clear",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "clipping.setPlane",
+      "namespace": "clipping",
+      "method": "setPlane",
+      "signature": "(normal: Vec3, constant: number): void",
+      "doc": ""
+    },
+    {
+      "api": "coordinates.worldToScreen",
+      "namespace": "coordinates",
+      "method": "worldToScreen",
+      "signature": "(position: Vec3): { x: number; y: number; depth: number; visible: boolean; }",
+      "doc": ""
+    },
+    {
+      "api": "diagnostics.exportSession",
+      "namespace": "diagnostics",
+      "method": "exportSession",
+      "signature": "(): { version: string; timestamp: string; capabilities: { version: string; renderer: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }; metrics: ViewerMetrics; }",
+      "doc": ""
+    },
+    {
+      "api": "diagnostics.getMetrics",
+      "namespace": "diagnostics",
+      "method": "getMetrics",
+      "signature": "(): ViewerMetrics",
+      "doc": ""
+    },
+    {
+      "api": "diagnostics.getNodePose",
+      "namespace": "diagnostics",
+      "method": "getNodePose",
+      "signature": "(ref: Required<NodeRef>): { position: Vec3; quaternion: [number, number, number, number]; explodeOffset: Vec3; }",
+      "doc": ""
+    },
+    {
+      "api": "diagnostics.reset",
+      "namespace": "diagnostics",
+      "method": "reset",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "dispose",
+      "namespace": "(viewer)",
+      "method": "dispose",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "environment.getEnvironment",
+      "namespace": "environment",
+      "method": "getEnvironment",
+      "signature": "(): { active: boolean; skylightTime: string; sceneWeather: \"Sunny\" | \"Cloudy\" | \"PartlyCloudy\" | \"Overcast\" | \"LightRain\" | \"ModerateRain\" | \"HeavyRain\" | \"LightSnow\" | \"ModerateSnow\" | \"HeavySnow\" | \"Foggy\" | \"Sand\" | \"Haze\" | \"auto\"; custom: { skyLight?: { skyLightIntensity?: number | undefined; nightIntensity?: number | undefined; skyLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; lowerHemisphereColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; } | undefined; sunLight?: { sunLightIntensity?: number | undefined; sunLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; sunElevation?: number | undefined; sunAzimuth?: number | undefined; enableSunLightShadow?: boolean | undefined; } | undefined; fog?: { fogInscatteringColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; fogDensity?: number | undefined; fogStartDistance?: number | undefined; } | undefined; weather?: { cloudIntensity?: number | undefined; rainAmount?: number | undefined; snowAmount?: number | undefined; } | undefined; }; post: Required<{ filter?: \"none\" | \"grayscale\" | \"sepia\" | \"cold\" | \"warm\" | undefined; exposure?: number | undefined; saturation?: number | undefined; contrast?: number | undefined; bloomIntensity?: number | undefined; bloomThreshold?: number | undefined; filterIntensity?: number | undefined; }>; }",
+      "doc": ""
+    },
+    {
+      "api": "environment.getSceneCustomSettings",
+      "namespace": "environment",
+      "method": "getSceneCustomSettings",
+      "signature": "(): { skyLight?: { skyLightIntensity?: number | undefined; nightIntensity?: number | undefined; skyLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; lowerHemisphereColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; } | undefined; sunLight?: { sunLightIntensity?: number | undefined; sunLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; sunElevation?: number | undefined; sunAzimuth?: number | undefined; enableSunLightShadow?: boolean | undefined; } | undefined; fog?: { fogInscatteringColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; fogDensity?: number | undefined; fogStartDistance?: number | undefined; } | undefined; weather?: { cloudIntensity?: number | undefined; rainAmount?: number | undefined; snowAmount?: number | undefined; } | undefined; }",
+      "doc": ""
+    },
+    {
+      "api": "environment.getScenePostSettings",
+      "namespace": "environment",
+      "method": "getScenePostSettings",
+      "signature": "(): Required<{ filter?: \"none\" | \"grayscale\" | \"sepia\" | \"cold\" | \"warm\" | undefined; exposure?: number | undefined; saturation?: number | undefined; contrast?: number | undefined; bloomIntensity?: number | undefined; bloomThreshold?: number | undefined; filterIntensity?: number | undefined; }>",
+      "doc": ""
+    },
+    {
+      "api": "environment.getSceneWeather",
+      "namespace": "environment",
+      "method": "getSceneWeather",
+      "signature": "(): \"Sunny\" | \"Cloudy\" | \"PartlyCloudy\" | \"Overcast\" | \"LightRain\" | \"ModerateRain\" | \"HeavyRain\" | \"LightSnow\" | \"ModerateSnow\" | \"HeavySnow\" | \"Foggy\" | \"Sand\" | \"Haze\" | \"auto\"",
+      "doc": ""
+    },
+    {
+      "api": "environment.getSkylightTime",
+      "namespace": "environment",
+      "method": "getSkylightTime",
+      "signature": "(): string",
+      "doc": ""
+    },
+    {
+      "api": "environment.reset",
+      "namespace": "environment",
+      "method": "reset",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "environment.setSceneCustomSettings",
+      "namespace": "environment",
+      "method": "setSceneCustomSettings",
+      "signature": "(settings: EnvironmentSettings): void",
+      "doc": ""
+    },
+    {
+      "api": "environment.setScenePostSettings",
+      "namespace": "environment",
+      "method": "setScenePostSettings",
+      "signature": "(settings: PostSettings): void",
+      "doc": ""
+    },
+    {
+      "api": "environment.setSceneWeather",
+      "namespace": "environment",
+      "method": "setSceneWeather",
+      "signature": "(weather: SceneWeather, durationSeconds?: number): void",
+      "doc": ""
+    },
+    {
+      "api": "environment.setSkylightTime",
+      "namespace": "environment",
+      "method": "setSkylightTime",
+      "signature": "(time: string, durationSeconds?: number): void",
+      "doc": ""
+    },
+    {
+      "api": "getCapabilities",
+      "namespace": "(viewer)",
+      "method": "getCapabilities",
+      "signature": "(): { version: string; renderer: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }",
+      "doc": ""
+    },
+    {
+      "api": "getState",
+      "namespace": "(viewer)",
+      "method": "getState",
+      "signature": "(): ViewerState",
+      "doc": ""
+    },
+    {
+      "api": "hierarchy.getHiddenNodes",
+      "namespace": "hierarchy",
+      "method": "getHiddenNodes",
+      "signature": "(): Array<Required<NodeRef>>",
+      "doc": ""
+    },
+    {
+      "api": "hierarchy.getNodes",
+      "namespace": "hierarchy",
+      "method": "getNodes",
+      "signature": "(entityId: string): { nodeKey: string; nodeName: string; name: string; parentKey: string | null; pivot: [number, number, number]; motionAxis: [number, number, number]; explodeOffset: [number, number, number]; nodeIndex?: number | undefined; }[]",
+      "doc": ""
+    },
+    {
+      "api": "hierarchy.getTree",
+      "namespace": "hierarchy",
+      "method": "getTree",
+      "signature": "(): { nodes: { nodeKey: string; nodeName: string; name: string; parentKey: string | null; pivot: [number, number, number]; motionAxis: [number, number, number]; explodeOffset: [number, number, number]; nodeIndex?: number | undefined; }[]; name: string; entityId: string; kind: \"model\" | \"group\"; parentId: string | null; transform: { position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; }; visible: boolean; renderMode: \"standard\" | \"instanced\"; material: { color?: string | undefined; metalness?: number | undefined; roughness?: number | undefined; }; businessId?: string | undefined; customData?: unknown; assetRef?: { assetId: string; assetRevision: string; } | undefined; }[]",
+      "doc": ""
+    },
+    {
+      "api": "hierarchy.setNodeVisible",
+      "namespace": "hierarchy",
+      "method": "setNodeVisible",
+      "signature": "(refs: Array<Required<NodeRef>>, visible: boolean): void",
+      "doc": "Shows / hides semantic nodes for this session only (not written to the scene document)."
+    },
+    {
+      "api": "hierarchy.showAllNodes",
+      "namespace": "hierarchy",
+      "method": "showAllNodes",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "measurements.clear",
+      "namespace": "measurements",
+      "method": "clear",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "measurements.distance",
+      "namespace": "measurements",
+      "method": "distance",
+      "signature": "(first: Vec3, second: Vec3): number",
+      "doc": ""
+    },
+    {
+      "api": "measurements.enable",
+      "namespace": "measurements",
+      "method": "enable",
+      "signature": "(enabled: boolean): void",
+      "doc": "Same as start() / end()."
+    },
+    {
+      "api": "measurements.end",
+      "namespace": "measurements",
+      "method": "end",
+      "signature": "(): void",
+      "doc": "wdpapi Measure.End: leaves measuring mode and removes the measurement graphics."
+    },
+    {
+      "api": "measurements.get",
+      "namespace": "measurements",
+      "method": "get",
+      "signature": "(): { points: [number, number, number][]; distance: number | null; }",
+      "doc": ""
+    },
+    {
+      "api": "measurements.isActive",
+      "namespace": "measurements",
+      "method": "isActive",
+      "signature": "(): boolean",
+      "doc": ""
+    },
+    {
+      "api": "measurements.start",
+      "namespace": "measurements",
+      "method": "start",
+      "signature": "(): void",
+      "doc": "wdpapi Measure.Start: click two model surface points to measure. Exit with end()."
+    },
+    {
+      "api": "motion.get",
+      "namespace": "motion",
+      "method": "get",
+      "signature": "(entity: Entity | string): { kind: MotionKind; state: MotionState; progress: number; passes: number; }[]",
+      "doc": ""
+    },
+    {
+      "api": "motion.list",
+      "namespace": "motion",
+      "method": "list",
+      "signature": "(): { eid: string; kind: MotionKind; state: MotionState; }[]",
+      "doc": ""
+    },
+    {
+      "api": "motion.moveAlongPath",
+      "namespace": "motion",
+      "method": "moveAlongPath",
+      "signature": "(options: { entity: Entity | string; path: Entity | string; } & PathMotion): void",
+      "doc": ""
+    },
+    {
+      "api": "motion.playLocation",
+      "namespace": "motion",
+      "method": "playLocation",
+      "signature": "(options: { entity: Entity | string; } & LocationMotion): void",
+      "doc": ""
+    },
+    {
+      "api": "motion.playRotation",
+      "namespace": "motion",
+      "method": "playRotation",
+      "signature": "(options: { entity: Entity | string; } & RotationMotion): void",
+      "doc": ""
+    },
+    {
+      "api": "motion.playScale",
+      "namespace": "motion",
+      "method": "playScale",
+      "signature": "(options: { entity: Entity | string; } & ScaleMotion): void",
+      "doc": ""
+    },
+    {
+      "api": "motion.playSelfRotation",
+      "namespace": "motion",
+      "method": "playSelfRotation",
+      "signature": "(options: { entity: Entity | string; } & SelfRotationMotion): void",
+      "doc": ""
+    },
+    {
+      "api": "motion.stop",
+      "namespace": "motion",
+      "method": "stop",
+      "signature": "(entity: Entity | string, kind?: MotionKind, options?: { restore?: boolean; }): Promise<void>",
+      "doc": "Stops motion; restore=true returns to the pose before the motion, otherwise the current pose is kept and saved."
+    },
+    {
+      "api": "motion.stopAll",
+      "namespace": "motion",
+      "method": "stopAll",
+      "signature": "(options?: { restore?: boolean; }): Promise<void>",
+      "doc": ""
+    },
+    {
+      "api": "motion.update",
+      "namespace": "motion",
+      "method": "update",
+      "signature": "(kind: MotionKind, options: { entity: Entity | string; state?: MotionState; } & Record<string, unknown>): void",
+      "doc": "Change state (Playing / Paused / Stopped) or restart a running motion with new options."
+    },
+    {
+      "api": "outline.clear",
+      "namespace": "outline",
+      "method": "clear",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "outline.list",
+      "namespace": "outline",
+      "method": "list",
+      "signature": "(): { id: string; refs: NodeRef[]; style: z.infer<typeof OutlineStyleSchema>; }[]",
+      "doc": ""
+    },
+    {
+      "api": "outline.remove",
+      "namespace": "outline",
+      "method": "remove",
+      "signature": "(id: string): void",
+      "doc": ""
+    },
+    {
+      "api": "outline.set",
+      "namespace": "outline",
+      "method": "set",
+      "signature": "(id: string, refs: NodeRef[], style?: OutlineStyle): void",
+      "doc": ""
+    },
+    {
+      "api": "picking.box",
+      "namespace": "picking",
+      "method": "box",
+      "signature": "(rect: { x: number; y: number; width: number; height: number; }, options?: BoxSelectOptions): NodeRef[]",
+      "doc": ""
+    },
+    {
+      "api": "picking.cancelBoxSelect",
+      "namespace": "picking",
+      "method": "cancelBoxSelect",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "picking.getEntitiesInViewport",
+      "namespace": "picking",
+      "method": "getEntitiesInViewport",
+      "signature": "(entityTypeFilter?: string[], bFilterForExclude?: boolean): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "wdpapi GetEntitiesInViewport: entities whose bounds intersect the camera frustum."
+    },
+    {
+      "api": "picking.isBoxSelecting",
+      "namespace": "picking",
+      "method": "isBoxSelecting",
+      "signature": "(): boolean",
+      "doc": ""
+    },
+    {
+      "api": "picking.pick",
+      "namespace": "picking",
+      "method": "pick",
+      "signature": "(x: number, y: number): { ref: NodeRef; position: Vec3; } | null",
+      "doc": ""
+    },
+    {
+      "api": "picking.startBoxSelect",
+      "namespace": "picking",
+      "method": "startBoxSelect",
+      "signature": "(options?: BoxSelectOptions): Promise<{ rect: ScreenRect; refs: NodeRef[]; }>",
+      "doc": ""
+    },
+    {
+      "api": "picking.worldPointByScreenPos",
+      "namespace": "picking",
+      "method": "worldPointByScreenPos",
+      "signature": "(x: number, y: number): Vec3 | null",
+      "doc": "wdpapi PickWorldPointByScreenPos: world point under container pixel (x, y): model surface first, else ground y=0."
+    },
+    {
+      "api": "scene.add",
+      "namespace": "scene",
+      "method": "add",
+      "signature": "(items: Entity | Record<string, unknown> | Array<Entity | Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "wdpapi Scene.Add: entity instances or `{ type, ...options }` JSON; resolves with the added entities."
+    },
+    {
+      "api": "scene.clear",
+      "namespace": "scene",
+      "method": "clear",
+      "signature": "(typesToIgnore?: string[]): Promise<number>",
+      "doc": "wdpapi Scene.Clear(entityTypesToIgnore): removes every entity except the ignored types."
+    },
+    {
+      "api": "scene.clearByCustomId",
+      "namespace": "scene",
+      "method": "clearByCustomId",
+      "signature": "(customIds: string[]): Promise<number>",
+      "doc": ""
+    },
+    {
+      "api": "scene.clearByEids",
+      "namespace": "scene",
+      "method": "clearByEids",
+      "signature": "(eids: string[]): Promise<number>",
+      "doc": ""
+    },
+    {
+      "api": "scene.clearByEntityName",
+      "namespace": "scene",
+      "method": "clearByEntityName",
+      "signature": "(names: string[]): Promise<number>",
+      "doc": ""
+    },
+    {
+      "api": "scene.clearByTypes",
+      "namespace": "scene",
+      "method": "clearByTypes",
+      "signature": "(types: string[]): Promise<number>",
+      "doc": ""
+    },
+    {
+      "api": "scene.create",
+      "namespace": "scene",
+      "method": "create",
+      "signature": "(defaults: { type: string; } & Record<string, unknown>, batch: Array<Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "wdpapi Scene.Create(defaultParam, batchParams)."
+    },
+    {
+      "api": "scene.creates",
+      "namespace": "scene",
+      "method": "creates",
+      "signature": "(list: Array<{ type: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "wdpapi Scene.Creates(jsonData[])."
+    },
+    {
+      "api": "scene.delete",
+      "namespace": "scene",
+      "method": "delete",
+      "signature": "(entities: Array<Entity | string>): Promise<number>",
+      "doc": ""
+    },
+    {
+      "api": "scene.getAll",
+      "namespace": "scene",
+      "method": "getAll",
+      "signature": "(): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": ""
+    },
+    {
+      "api": "scene.getBoundingBox",
+      "namespace": "scene",
+      "method": "getBoundingBox",
+      "signature": "(entities: Array<Entity | string>): { eid: string; min: Vec3; max: Vec3; center: Vec3; size: Vec3; }[]",
+      "doc": ""
+    },
+    {
+      "api": "scene.getByCustomId",
+      "namespace": "scene",
+      "method": "getByCustomId",
+      "signature": "(customIds: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": ""
+    },
+    {
+      "api": "scene.getByEids",
+      "namespace": "scene",
+      "method": "getByEids",
+      "signature": "(eids: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": ""
+    },
+    {
+      "api": "scene.getByEntityName",
+      "namespace": "scene",
+      "method": "getByEntityName",
+      "signature": "(names: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": ""
+    },
+    {
+      "api": "scene.getByTypes",
+      "namespace": "scene",
+      "method": "getByTypes",
+      "signature": "(types: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": ""
+    },
+    {
+      "api": "scene.getClipNames",
+      "namespace": "scene",
+      "method": "getClipNames",
+      "signature": "(entityId: string): string[]",
+      "doc": "Names of the animation clips carried by a model entity's asset (playable with animations.playClip)."
+    },
+    {
+      "api": "scene.getDocument",
+      "namespace": "scene",
+      "method": "getDocument",
+      "signature": "(): SceneDocument",
+      "doc": ""
+    },
+    {
+      "api": "scene.getInstanceId",
+      "namespace": "scene",
+      "method": "getInstanceId",
+      "signature": "(): string | null",
+      "doc": "Scene instance id of the current load (changes on every reload, also of the same revision)."
+    },
+    {
+      "api": "scene.getRenderedColors",
+      "namespace": "scene",
+      "method": "getRenderedColors",
+      "signature": "(entityId: string): Array<{ color: string; weight: number; }>",
+      "doc": "A model entity's own colours (case-document colour override, else the asset material colours) weighted by vertex count; textured materials without a tint are skipped and highlight styles are ignored. Used e.g. to find \"the blue devices\"."
+    },
+    {
+      "api": "scene.getRevision",
+      "namespace": "scene",
+      "method": "getRevision",
+      "signature": "(): string | null",
+      "doc": ""
+    },
+    {
+      "api": "scene.getTypesByEids",
+      "namespace": "scene",
+      "method": "getTypesByEids",
+      "signature": "(eids: string[]): Record<string, \"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">",
+      "doc": ""
+    },
+    {
+      "api": "scene.load",
+      "namespace": "scene",
+      "method": "load",
+      "signature": "(document: SceneDocument, options?: { signal?: AbortSignal; preserveRuntime?: boolean; }): Promise<void>",
+      "doc": "Loads a scene document. `preserveRuntime: true` swaps in a new revision of the same scene while keeping business-added coverings, runtime state and the current camera pose (used by delivery auto-update)."
+    },
+    {
+      "api": "scene.patch",
+      "namespace": "scene",
+      "method": "patch",
+      "signature": "(raw: SceneDocument): boolean",
+      "doc": "Applies a new revision of the loaded document in place when its structure is unchanged (same entities, hierarchy, assets and render batches): transforms, visibility, colours, names, bookmarks, environment and semantics. Returns false when a full `load` is required."
+    },
+    {
+      "api": "scene.registerAsset",
+      "namespace": "scene",
+      "method": "registerAsset",
+      "signature": "(reference: AssetRef): Promise<void>",
+      "doc": ""
+    },
+    {
+      "api": "scene.setEntityHighlight",
+      "namespace": "scene",
+      "method": "setEntityHighlight",
+      "signature": "(options: { entities: Array<Entity | string>; bHighlight?: boolean; color?: string; }): void",
+      "doc": ""
+    },
+    {
+      "api": "scene.setEntityOutline",
+      "namespace": "scene",
+      "method": "setEntityOutline",
+      "signature": "(options: { entities: Array<Entity | string>; bOutline?: boolean; color?: string; bCanbeOccluded?: boolean; }): void",
+      "doc": ""
+    },
+    {
+      "api": "scene.setLocation",
+      "namespace": "scene",
+      "method": "setLocation",
+      "signature": "(entities: Array<Entity | string>, location: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.setLocations",
+      "namespace": "scene",
+      "method": "setLocations",
+      "signature": "(items: Array<{ entity: Entity | string; location: Vec3; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.setLocked",
+      "namespace": "scene",
+      "method": "setLocked",
+      "signature": "(entities: Array<Entity | string>, bLocked?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.setRotator",
+      "namespace": "scene",
+      "method": "setRotator",
+      "signature": "(entities: Array<Entity | string>, rotator: { pitch?: number; yaw?: number; roll?: number; }): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.setScale3d",
+      "namespace": "scene",
+      "method": "setScale3d",
+      "signature": "(entities: Array<Entity | string>, scale3d: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.setVisible",
+      "namespace": "scene",
+      "method": "setVisible",
+      "signature": "(entities: Array<Entity | string>, bVisible?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.unload",
+      "namespace": "scene",
+      "method": "unload",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "scene.update",
+      "namespace": "scene",
+      "method": "update",
+      "signature": "(entities: Array<Entity | string>, patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.updateByCustomId",
+      "namespace": "scene",
+      "method": "updateByCustomId",
+      "signature": "(customIds: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.updateByCustomIds",
+      "namespace": "scene",
+      "method": "updateByCustomIds",
+      "signature": "(items: Array<{ customId: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.updateByEntityName",
+      "namespace": "scene",
+      "method": "updateByEntityName",
+      "signature": "(names: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.updateByEntityNames",
+      "namespace": "scene",
+      "method": "updateByEntityNames",
+      "signature": "(items: Array<{ entityName: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "scene.updates",
+      "namespace": "scene",
+      "method": "updates",
+      "signature": "(items: Array<{ entity: Entity | string; data: Record<string, unknown>; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": ""
+    },
+    {
+      "api": "selection.clear",
+      "namespace": "selection",
+      "method": "clear",
+      "signature": "(): void",
+      "doc": ""
+    },
+    {
+      "api": "selection.get",
+      "namespace": "selection",
+      "method": "get",
+      "signature": "(): NodeRef | null",
+      "doc": ""
+    },
+    {
+      "api": "selection.getStyle",
+      "namespace": "selection",
+      "method": "getStyle",
+      "signature": "(): { mode: \"outline\" | \"box\"; color: string; }",
+      "doc": ""
+    },
+    {
+      "api": "selection.isolate",
+      "namespace": "selection",
+      "method": "isolate",
+      "signature": "(entityId: string | null): void",
+      "doc": ""
+    },
+    {
+      "api": "selection.resetStyle",
+      "namespace": "selection",
+      "method": "resetStyle",
+      "signature": "(): void",
+      "doc": "Restores the default selection highlight (GPU outline, #ffb020)."
+    },
+    {
+      "api": "selection.set",
+      "namespace": "selection",
+      "method": "set",
+      "signature": "(selected: NodeRef | null, source?: string): void",
+      "doc": ""
+    },
+    {
+      "api": "selection.setStyle",
+      "namespace": "selection",
+      "method": "setStyle",
+      "signature": "(style: { mode?: \"outline\" | \"box\"; color?: string; }): void",
+      "doc": "Selection highlight: GPU outline (default) or bounding box. Instanced entities always use the box."
+    },
+    {
+      "api": "tools.end",
+      "namespace": "tools",
+      "method": "end",
+      "signature": "(): void",
+      "doc": "Leaves any pick tool and removes its helpers without returning data."
+    },
+    {
+      "api": "tools.endPickPoint",
+      "namespace": "tools",
+      "method": "endPickPoint",
+      "signature": "(): [number, number, number][]",
+      "doc": ""
+    },
+    {
+      "api": "tools.endPickPolyline",
+      "namespace": "tools",
+      "method": "endPickPolyline",
+      "signature": "(): [number, number, number][][]",
+      "doc": ""
+    },
+    {
+      "api": "tools.finishPolyline",
+      "namespace": "tools",
+      "method": "finishPolyline",
+      "signature": "(): void",
+      "doc": "Closes the polyline being drawn (same as double click); picking continues with a new line."
+    },
+    {
+      "api": "tools.getActive",
+      "namespace": "tools",
+      "method": "getActive",
+      "signature": "(): \"point\" | \"polyline\" | null",
+      "doc": ""
+    },
+    {
+      "api": "tools.getPickedPoints",
+      "namespace": "tools",
+      "method": "getPickedPoints",
+      "signature": "(): [number, number, number][]",
+      "doc": ""
+    },
+    {
+      "api": "tools.getPickedPolylines",
+      "namespace": "tools",
+      "method": "getPickedPolylines",
+      "signature": "(): [number, number, number][][]",
+      "doc": ""
+    },
+    {
+      "api": "tools.startPickPoint",
+      "namespace": "tools",
+      "method": "startPickPoint",
+      "signature": "(options?: PickPointOptions): void",
+      "doc": ""
+    },
+    {
+      "api": "tools.startPickPolyline",
+      "namespace": "tools",
+      "method": "startPickPolyline",
+      "signature": "(options?: PickPolylineOptions): void",
+      "doc": ""
+    },
+    {
+      "api": "viewport.capture",
+      "namespace": "viewport",
+      "method": "capture",
+      "signature": "(options?: { type?: \"image/png\" | \"image/jpeg\" | \"image/webp\"; quality?: number; scale?: number; }): Promise<Blob>",
+      "doc": ""
+    },
+    {
+      "api": "viewport.getPixelRatio",
+      "namespace": "viewport",
+      "method": "getPixelRatio",
+      "signature": "(): number",
+      "doc": ""
+    },
+    {
+      "api": "viewport.setPixelRatio",
+      "namespace": "viewport",
+      "method": "setPixelRatio",
+      "signature": "(ratio: number): void",
+      "doc": ""
+    },
+    {
+      "api": "whenFrameRendered",
+      "namespace": "(viewer)",
+      "method": "whenFrameRendered",
+      "signature": "(): Promise<void>",
+      "doc": ""
+    }
+  ]
+}

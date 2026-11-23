@@ -1,0 +1,8 @@
+{
+  "name": "@twin/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["dist"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": { "@twin/contracts": "0.1.0", "@twin/runtime": "0.1.0", "@twin/custom-sdk": "0.1.0", "three": "0.180.0" }
+}

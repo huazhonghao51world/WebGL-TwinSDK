@@ -1,0 +1,8 @@
+{
+  "name": "@twin/contracts",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["dist"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": { "zod": "3.25.76" }
+}

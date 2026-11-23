@@ -1,0 +1,8 @@
+{
+  "name": "@twin/editor-kernel",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["dist"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": { "@twin/contracts": "0.1.0" }
+}

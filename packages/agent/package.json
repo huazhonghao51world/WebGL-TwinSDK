@@ -1,0 +1,12 @@
+{
+  "name": "@twin/agent",
+  "version": "0.4.1",
+  "private": true,
+  "description": "Scene AI agent (LLM function calling over the Twin viewer API). Published as @twin/web-sdk/agent.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@twin/runtime",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vtk-core": {
+      "types": "./dist/vtk-core.d.ts",
+      "import": "./dist/vtk-core.js"
+    }
+  },
+  "dependencies": {
+    "@twin/contracts": "0.1.0",
+    "@types/three": "0.180.0",
+    "three": "0.180.0",
+    "three-mesh-bvh": "0.9.18"
+  }
+}

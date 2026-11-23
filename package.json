@@ -1,0 +1,48 @@
+{
+  "name": "threejs-twin-p0",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/demo",
+    "apps/editor",
+    "apps/debug",
+    "services/platform"
+  ],
+  "scripts": {
+    "build:packages": "tsc -b",
+    "typecheck": "tsc -b && tsc -p packages/agent/tsconfig.json && node scripts/sdk-surface.mjs --check && node scripts/agent-coverage.mjs --check && vue-tsc -p apps/demo/tsconfig.json --noEmit && vue-tsc -p apps/editor/tsconfig.json --noEmit && vue-tsc -p apps/debug/tsconfig.json --noEmit",
+    "build": "npm run typecheck && npm run build -w @twin/demo && npm run build -w @twin/editor && npm run build -w @twin/debug",
+    "dev": "node scripts/dev.mjs",
+    "dev:lan": "node scripts/dev.mjs --lan",
+    "test:e2e:debug": "node scripts/e2e.mjs tests/e2e/debug.spec.ts",
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e.mjs",
+    "setup:browser": "node scripts/install-browser.mjs",
+    "test:package": "node scripts/package-check.mjs",
+    "test:benchmark": "node scripts/benchmark.mjs",
+    "test:perf-lab": "node scripts/perf-lab.mjs",
+    "test:visual": "node scripts/visual-compare.mjs",
+    "pack:sdk": "node scripts/pack.mjs",
+    "build:web-sdk": "node scripts/build-web-sdk.mjs",
+    "sdk:surface": "node scripts/sdk-surface.mjs && node scripts/agent-coverage.mjs",
+    "agent:coverage": "node scripts/agent-coverage.mjs",
+    "publish:web-sdk": "npm run build:web-sdk && npm publish -w @twin/web-sdk"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/node": "22.18.6",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-vue": "6.0.1",
+    "dts-bundle-generator": "^9.5.1",
+    "tsx": "4.20.6",
+    "typescript": "5.8.3",
+    "vite": "7.1.2",
+    "vitest": "3.2.4",
+    "vue-tsc": "3.0.5"
+  }
+}

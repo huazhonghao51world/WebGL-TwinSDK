@@ -1,0 +1,2177 @@
+{
+  "surfaceCount": 160,
+  "covered": 58,
+  "applicable": 101,
+  "categories": {
+    "planned": {
+      "label": "待接入",
+      "applicable": true,
+      "description": "适合开放给 AI，尚未编写执行器（按优先级排期）"
+    },
+    "interactive": {
+      "label": "交互模式",
+      "applicable": false,
+      "description": "需要用户在画布上点选 / 拖拽，AI 无法代替完成"
+    },
+    "internal": {
+      "label": "生命周期 / 诊断 / 编辑器",
+      "applicable": false,
+      "description": "由宿主应用、编辑器或运维使用，不面向对话"
+    },
+    "equivalent": {
+      "label": "已有等价能力",
+      "applicable": false,
+      "description": "执行器已通过其他接口或案例目录实现同等效果"
+    }
+  },
+  "byStatus": {
+    "covered": 58,
+    "planned": 43,
+    "internal": 26,
+    "interactive": 21,
+    "equivalent": 12
+  },
+  "executors": [
+    {
+      "tool": "locate_entities",
+      "apis": [],
+      "delegates": [
+        "clear_agent_overlays",
+        "query_entities",
+        "add_poi",
+        "highlight_entities",
+        "outline_entities",
+        "focus_entities"
+      ],
+      "effectiveApis": [
+        "camera.flyTo",
+        "camera.focus",
+        "camera.getPose",
+        "motion.stop",
+        "outline.remove",
+        "outline.set",
+        "scene.add",
+        "scene.clearByEntityName",
+        "scene.getBoundingBox",
+        "scene.setEntityHighlight",
+        "scene.setEntityOutline",
+        "selection.set"
+      ]
+    },
+    {
+      "tool": "query_entities",
+      "apis": [
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "get_entity_detail",
+      "apis": [
+        "scene.getBoundingBox",
+        "scene.getByEids"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.getBoundingBox",
+        "scene.getByEids"
+      ]
+    },
+    {
+      "tool": "get_scene_summary",
+      "apis": [],
+      "delegates": [],
+      "effectiveApis": []
+    },
+    {
+      "tool": "get_scene_state",
+      "apis": [
+        "animations.getState",
+        "camera.getFollow",
+        "camera.getMode",
+        "camera.isSelfRotating",
+        "environment.getEnvironment",
+        "motion.list",
+        "picking.getEntitiesInViewport",
+        "scene.getByEntityName"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "animations.getState",
+        "camera.getFollow",
+        "camera.getMode",
+        "camera.isSelfRotating",
+        "environment.getEnvironment",
+        "motion.list",
+        "picking.getEntitiesInViewport",
+        "scene.getByEntityName"
+      ]
+    },
+    {
+      "tool": "measure_distance",
+      "apis": [
+        "measurements.distance",
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "measurements.distance",
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "add_poi",
+      "apis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "add_text_label",
+      "apis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "add_range",
+      "apis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "add_path",
+      "apis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "add_heatmap",
+      "apis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "add_highlight_area",
+      "apis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.add",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "clear_agent_overlays",
+      "apis": [
+        "motion.stop",
+        "outline.remove",
+        "outline.set",
+        "scene.clearByEntityName",
+        "scene.setEntityHighlight",
+        "scene.setEntityOutline"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "motion.stop",
+        "outline.remove",
+        "outline.set",
+        "scene.clearByEntityName",
+        "scene.setEntityHighlight",
+        "scene.setEntityOutline"
+      ]
+    },
+    {
+      "tool": "highlight_entities",
+      "apis": [
+        "scene.setEntityHighlight"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.setEntityHighlight"
+      ]
+    },
+    {
+      "tool": "outline_entities",
+      "apis": [
+        "outline.remove",
+        "outline.set",
+        "scene.setEntityOutline"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "outline.remove",
+        "outline.set",
+        "scene.setEntityOutline"
+      ]
+    },
+    {
+      "tool": "set_visible",
+      "apis": [
+        "hierarchy.getHiddenNodes",
+        "hierarchy.setNodeVisible",
+        "hierarchy.showAllNodes",
+        "scene.getByEids",
+        "scene.setVisible"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "hierarchy.getHiddenNodes",
+        "hierarchy.setNodeVisible",
+        "hierarchy.showAllNodes",
+        "scene.getByEids",
+        "scene.setVisible"
+      ]
+    },
+    {
+      "tool": "transform_entities",
+      "apis": [
+        "scene.getByEids",
+        "scene.setLocation",
+        "scene.setRotator",
+        "scene.setScale3d"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "scene.getByEids",
+        "scene.setLocation",
+        "scene.setRotator",
+        "scene.setScale3d"
+      ]
+    },
+    {
+      "tool": "focus_entities",
+      "apis": [
+        "camera.flyTo",
+        "camera.focus",
+        "camera.getPose",
+        "scene.getBoundingBox",
+        "selection.set"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "camera.flyTo",
+        "camera.focus",
+        "camera.getPose",
+        "scene.getBoundingBox",
+        "selection.set"
+      ]
+    },
+    {
+      "tool": "camera_control",
+      "apis": [
+        "camera.isSelfRotating",
+        "camera.move",
+        "camera.resetPose",
+        "camera.rotate",
+        "camera.stop",
+        "camera.toggleSelfRotate"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "camera.isSelfRotating",
+        "camera.move",
+        "camera.resetPose",
+        "camera.rotate",
+        "camera.stop",
+        "camera.toggleSelfRotate"
+      ]
+    },
+    {
+      "tool": "set_camera_mode",
+      "apis": [
+        "camera.setMode"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "camera.setMode"
+      ]
+    },
+    {
+      "tool": "fly_to_bookmark",
+      "apis": [
+        "camera.flyTo"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "camera.flyTo"
+      ]
+    },
+    {
+      "tool": "follow_entity",
+      "apis": [
+        "camera.follow",
+        "camera.stopFollow",
+        "scene.getByEids"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "camera.follow",
+        "camera.stopFollow",
+        "scene.getByEids"
+      ]
+    },
+    {
+      "tool": "set_environment",
+      "apis": [
+        "environment.reset",
+        "environment.setScenePostSettings",
+        "environment.setSceneWeather",
+        "environment.setSkylightTime"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "environment.reset",
+        "environment.setScenePostSettings",
+        "environment.setSceneWeather",
+        "environment.setSkylightTime"
+      ]
+    },
+    {
+      "tool": "animate_entities",
+      "apis": [
+        "motion.playLocation",
+        "motion.playScale",
+        "motion.playSelfRotation",
+        "motion.stop",
+        "scene.getBoundingBox",
+        "scene.getByEids"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "motion.playLocation",
+        "motion.playScale",
+        "motion.playSelfRotation",
+        "motion.stop",
+        "scene.getBoundingBox",
+        "scene.getByEids"
+      ]
+    },
+    {
+      "tool": "move_along_path",
+      "apis": [
+        "motion.moveAlongPath",
+        "motion.stop",
+        "scene.add",
+        "scene.getBoundingBox",
+        "scene.getByEids"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "motion.moveAlongPath",
+        "motion.stop",
+        "scene.add",
+        "scene.getBoundingBox",
+        "scene.getByEids"
+      ]
+    },
+    {
+      "tool": "play_animation",
+      "apis": [
+        "animations.pause",
+        "animations.playClip",
+        "animations.resume",
+        "animations.setRate",
+        "animations.stop"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "animations.pause",
+        "animations.playClip",
+        "animations.resume",
+        "animations.setRate",
+        "animations.stop"
+      ]
+    },
+    {
+      "tool": "set_clipping",
+      "apis": [
+        "clipping.clear",
+        "clipping.setPlane",
+        "scene.getBoundingBox"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "clipping.clear",
+        "clipping.setPlane",
+        "scene.getBoundingBox"
+      ]
+    },
+    {
+      "tool": "capture_screenshot",
+      "apis": [
+        "viewport.capture"
+      ],
+      "delegates": [],
+      "effectiveApis": [
+        "viewport.capture"
+      ]
+    },
+    {
+      "tool": "play_tour",
+      "apis": [
+        "camera.flyTo",
+        "scene.add",
+        "scene.clearByEntityName"
+      ],
+      "delegates": [
+        "clear_agent_overlays"
+      ],
+      "effectiveApis": [
+        "camera.flyTo",
+        "motion.stop",
+        "outline.remove",
+        "outline.set",
+        "scene.add",
+        "scene.clearByEntityName",
+        "scene.setEntityHighlight",
+        "scene.setEntityOutline"
+      ]
+    },
+    {
+      "tool": "reset_scene",
+      "apis": [
+        "animations.stop",
+        "camera.getMode",
+        "camera.setMode",
+        "motion.stopAll"
+      ],
+      "delegates": [
+        "play_tour",
+        "clear_agent_overlays",
+        "transform_entities",
+        "set_visible",
+        "set_clipping",
+        "follow_entity",
+        "set_environment",
+        "camera_control"
+      ],
+      "effectiveApis": [
+        "animations.stop",
+        "camera.flyTo",
+        "camera.follow",
+        "camera.getMode",
+        "camera.isSelfRotating",
+        "camera.move",
+        "camera.resetPose",
+        "camera.rotate",
+        "camera.setMode",
+        "camera.stop",
+        "camera.stopFollow",
+        "camera.toggleSelfRotate",
+        "clipping.clear",
+        "clipping.setPlane",
+        "environment.reset",
+        "environment.setScenePostSettings",
+        "environment.setSceneWeather",
+        "environment.setSkylightTime",
+        "hierarchy.getHiddenNodes",
+        "hierarchy.setNodeVisible",
+        "hierarchy.showAllNodes",
+        "motion.stop",
+        "motion.stopAll",
+        "outline.remove",
+        "outline.set",
+        "scene.add",
+        "scene.clearByEntityName",
+        "scene.getBoundingBox",
+        "scene.getByEids",
+        "scene.setEntityHighlight",
+        "scene.setEntityOutline",
+        "scene.setLocation",
+        "scene.setRotator",
+        "scene.setScale3d",
+        "scene.setVisible"
+      ]
+    }
+  ],
+  "catalogApis": [
+    "hierarchy.getHiddenNodes",
+    "scene.getByEids",
+    "scene.getClipNames",
+    "scene.getDocument",
+    "scene.getRenderedColors",
+    "scene.getRevision"
+  ],
+  "apis": [
+    {
+      "api": "animations.getState",
+      "namespace": "animations",
+      "signature": "(): PlaybackState",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "get_scene_state"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "animations.pause",
+      "namespace": "animations",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "play_animation"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "animations.playClip",
+      "namespace": "animations",
+      "signature": "(entityId: string, name: string, options?: { loop?: boolean; }): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "play_animation"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "animations.resume",
+      "namespace": "animations",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "play_animation"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "animations.seek",
+      "namespace": "animations",
+      "signature": "(timeMs: number): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"把动画调到第 3 秒\"，可并入 play_animation"
+    },
+    {
+      "api": "animations.setRate",
+      "namespace": "animations",
+      "signature": "(rate: number): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "play_animation"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "animations.stop",
+      "namespace": "animations",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "play_animation",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "annotations.clear",
+      "namespace": "annotations",
+      "signature": "(): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "场景批注（标注锚点），待与 add_text_label 合并设计"
+    },
+    {
+      "api": "annotations.projectAnchor",
+      "namespace": "annotations",
+      "signature": "(ref: NodeRef): Anchor",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "批注锚点投影，供 UI 定位使用"
+    },
+    {
+      "api": "annotations.set",
+      "namespace": "annotations",
+      "signature": "(annotations: Annotation[]): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "场景批注（标注锚点），待与 add_text_label 合并设计"
+    },
+    {
+      "api": "authoring.attachGizmo",
+      "namespace": "authoring",
+      "signature": "(entityId: string, mode?: \"translate\" | \"rotate\" | \"scale\"): void",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "编辑器变换手柄"
+    },
+    {
+      "api": "authoring.detachGizmo",
+      "namespace": "authoring",
+      "signature": "(): void",
+      "doc": "Exits gizmo mode (also: Esc). Changes already dragged are kept.",
+      "status": "internal",
+      "tools": [],
+      "reason": "编辑器变换手柄"
+    },
+    {
+      "api": "authoring.getGizmo",
+      "namespace": "authoring",
+      "signature": "(): { entityId: string; mode: \"translate\" | \"rotate\" | \"scale\"; } | null",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "编辑器变换手柄"
+    },
+    {
+      "api": "camera.clearCameraCuts",
+      "namespace": "camera",
+      "signature": "(): void",
+      "doc": "Ends camera cuts and returns to the view (and FOV) from before setCameraCuts.",
+      "status": "planned",
+      "tools": [],
+      "reason": "模型运镜，与 play_animation 一起开放"
+    },
+    {
+      "api": "camera.flyTo",
+      "namespace": "camera",
+      "signature": "(pose: Bookmark, durationMs?: number): Promise<void>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "fly_to_bookmark",
+        "focus_entities",
+        "locate_entities",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.focus",
+      "namespace": "camera",
+      "signature": "(target?: NodeRef | Entity | string | Array<Entity | string>, durationMs?: number): Promise<void>",
+      "doc": "wdpapi CameraControl.Focus: a node reference, an entity / eid, or a list of entities (union of bounds).",
+      "status": "covered",
+      "tools": [
+        "focus_entities",
+        "locate_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.follow",
+      "namespace": "camera",
+      "signature": "(entity: Entity | string, options?: { durationMs?: number; }): Promise<void>",
+      "doc": "wdpapi Follow: keeps the camera offset to a moving entity. Exit with stopFollow().",
+      "status": "covered",
+      "tools": [
+        "follow_entity",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.getCameraCuts",
+      "namespace": "camera",
+      "signature": "(): CameraCutsState | null",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "模型运镜状态"
+    },
+    {
+      "api": "camera.getCollision",
+      "namespace": "camera",
+      "signature": "(): CameraCollision",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "相机碰撞：\"开启碰撞，别穿墙\"，与 set_camera_mode 一起开放"
+    },
+    {
+      "api": "camera.getFollow",
+      "namespace": "camera",
+      "signature": "(): { eid: string | null; } | null",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "get_scene_state"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.getGroundAdaption",
+      "namespace": "camera",
+      "signature": "(): { mode: \"none\" | \"avoid\" | \"keepHeight\"; }",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "地面自适应，与 set_camera_mode 一起开放"
+    },
+    {
+      "api": "camera.getKeyboard",
+      "namespace": "camera",
+      "signature": "(): { enabled: boolean; speed: number; }",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "键盘漫游状态查询"
+    },
+    {
+      "api": "camera.getLimits",
+      "namespace": "camera",
+      "signature": "(): ResolvedCameraLimits",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "相机限位查询"
+    },
+    {
+      "api": "camera.getMode",
+      "namespace": "camera",
+      "signature": "(): CameraModeState",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "get_scene_state",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.getNodeCameras",
+      "namespace": "camera",
+      "signature": "(entityId: string): NodeCameraInfo[]",
+      "doc": "Perspective cameras authored inside a model asset (glTF node.camera, e.g. UE CineCameraActor).",
+      "status": "planned",
+      "tools": [],
+      "reason": "读取模型内置相机（UE 运镜）"
+    },
+    {
+      "api": "camera.getPose",
+      "namespace": "camera",
+      "signature": "(): Bookmark",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "focus_entities",
+        "locate_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.getSpeed",
+      "namespace": "camera",
+      "signature": "(): { rotateSpeed: number; zoomSpeed: number; panSpeed: number; }",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "漫游速度查询"
+    },
+    {
+      "api": "camera.isCollisionBoundsVisible",
+      "namespace": "camera",
+      "signature": "(): boolean",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "碰撞边界显示状态"
+    },
+    {
+      "api": "camera.isSelfRotating",
+      "namespace": "camera",
+      "signature": "(): boolean",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "camera_control",
+        "get_scene_state",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.move",
+      "namespace": "camera",
+      "signature": "(options: { direction: \"forward\" | \"backward\" | \"left\" | \"right\" | \"up\" | \"down\"; distance: number; durationMs?: number; }): Promise<void>",
+      "doc": "wdpapi Move: translates camera and target together.",
+      "status": "covered",
+      "tools": [
+        "camera_control",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.playTour",
+      "namespace": "camera",
+      "signature": "(bookmarks: Bookmark[], signal?: AbortSignal): Promise<void>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"按书签依次巡览\"，高价值，优先接入"
+    },
+    {
+      "api": "camera.resetCollision",
+      "namespace": "camera",
+      "signature": "(): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "相机碰撞复位"
+    },
+    {
+      "api": "camera.resetLimits",
+      "namespace": "camera",
+      "signature": "(): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "相机限位复位"
+    },
+    {
+      "api": "camera.resetPose",
+      "namespace": "camera",
+      "signature": "(durationMs?: number): Promise<void>",
+      "doc": "wdpapi ResetCameraPose: flies back to the scene start view (first scene bookmark, else the pose after load).",
+      "status": "covered",
+      "tools": [
+        "camera_control",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.resetSpeed",
+      "namespace": "camera",
+      "signature": "(): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "漫游速度复位"
+    },
+    {
+      "api": "camera.rotate",
+      "namespace": "camera",
+      "signature": "(options: { direction: \"left\" | \"right\" | \"up\" | \"down\"; angle: number; durationMs?: number; }): Promise<void>",
+      "doc": "wdpapi Rotate: orbits the camera around the current target by an angle in degrees.",
+      "status": "covered",
+      "tools": [
+        "camera_control",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.setCameraCuts",
+      "namespace": "camera",
+      "signature": "(options: CameraCutsOptions): CameraCutsState",
+      "doc": "Drives the view from cameras authored in a model (UE Sequencer camera cuts exported to GLB). Each frame the view copies the world pose (and vertical FOV) of the shot active at the entity's clip time (animations.getState().timeMs; 0 while no clip of this entity is playing), so pause / seek / rate stay in sync. Mouse navigation is suspended until clearCameraCuts(), which restores the previous view.",
+      "status": "planned",
+      "tools": [],
+      "reason": "按模型内置相机播放运镜，与 play_animation 一起开放"
+    },
+    {
+      "api": "camera.setCollision",
+      "namespace": "camera",
+      "signature": "(options: Partial<CameraCollision>): CameraCollision",
+      "doc": "wdpapi SetCameraCollision: merged into the current settings.",
+      "status": "planned",
+      "tools": [],
+      "reason": "相机碰撞：\"开启碰撞，别穿墙\""
+    },
+    {
+      "api": "camera.setGroundAdaption",
+      "namespace": "camera",
+      "signature": "(options: { mode: GroundAdaptionMode; }): void",
+      "doc": "wdpapi SetGroundAdaption: 'none' / 'avoid' (default, never below ground) / 'keepHeight' (keep clearance above terrain).",
+      "status": "planned",
+      "tools": [],
+      "reason": "地面自适应：\"贴地漫游\""
+    },
+    {
+      "api": "camera.setKeyboard",
+      "namespace": "camera",
+      "signature": "(options: { enabled?: boolean; speed?: number; }): { enabled: boolean; speed: number; }",
+      "doc": "WASD / arrow keys pan the RTS camera (Q/E down/up, Shift faster). FPS/TPS always use the keyboard.",
+      "status": "interactive",
+      "tools": [],
+      "reason": "开启后由用户按键漫游，AI 无法代替"
+    },
+    {
+      "api": "camera.setLimits",
+      "namespace": "camera",
+      "signature": "(limits: CameraLimits): ResolvedCameraLimits",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"别让镜头拉太远\"：相机限位"
+    },
+    {
+      "api": "camera.setMode",
+      "namespace": "camera",
+      "signature": "(options?: SetCameraModeOptions | CameraMode): Promise<CameraModeState>",
+      "doc": "wdpapi SetCameraMode: 'RTS' orbit (default) / 'FPS' first person / 'TPS' third person. FPS/TPS: drag to look, WASD / arrows to move, Shift to run, Q/E down/up (FPS), wheel = step (FPS) or boom length (TPS).",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_camera_mode"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.setPose",
+      "namespace": "camera",
+      "signature": "(pose: Bookmark): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"回到刚才那个视角\"，配合 getPose"
+    },
+    {
+      "api": "camera.setSpeed",
+      "namespace": "camera",
+      "signature": "(speed: { rotateSpeed?: number; zoomSpeed?: number; panSpeed?: number; }): { rotateSpeed: number; zoomSpeed: number; panSpeed: number; }",
+      "doc": "wdpapi SetCameraSpeed: multipliers for mouse rotate / zoom / pan (default 1).",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"漫游走慢一点\""
+    },
+    {
+      "api": "camera.showCollisionBounds",
+      "namespace": "camera",
+      "signature": "(show?: boolean): void",
+      "doc": "wdpapi ShowCollisionBounds: draws the customPoints boundary.",
+      "status": "planned",
+      "tools": [],
+      "reason": "显示碰撞边界"
+    },
+    {
+      "api": "camera.stop",
+      "namespace": "camera",
+      "signature": "(): void",
+      "doc": "Stops any camera flight / roam in progress (does not stop follow or self-rotation).",
+      "status": "covered",
+      "tools": [
+        "camera_control",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.stopFollow",
+      "namespace": "camera",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "follow_entity",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "camera.toggleSelfRotate",
+      "namespace": "camera",
+      "signature": "(enabled?: boolean, options?: { speed?: number; direction?: \"Clockwise\" | \"CounterClockwise\"; }): void",
+      "doc": "wdpapi ToggleCameraSelfRotate: continuous orbit around the target. Call with false to exit.",
+      "status": "covered",
+      "tools": [
+        "camera_control",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "clipping.clear",
+      "namespace": "clipping",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_clipping"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "clipping.setPlane",
+      "namespace": "clipping",
+      "signature": "(normal: Vec3, constant: number): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_clipping"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "coordinates.worldToScreen",
+      "namespace": "coordinates",
+      "signature": "(position: Vec3): { x: number; y: number; depth: number; visible: boolean; }",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "屏幕坐标换算，供 UI 叠加层使用"
+    },
+    {
+      "api": "diagnostics.exportSession",
+      "namespace": "diagnostics",
+      "signature": "(): { version: string; timestamp: string; capabilities: { version: string; renderer: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }; metrics: ViewerMetrics; }",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "运维诊断"
+    },
+    {
+      "api": "diagnostics.getMetrics",
+      "namespace": "diagnostics",
+      "signature": "(): ViewerMetrics",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "运维诊断（帧率 / 内存）"
+    },
+    {
+      "api": "diagnostics.getNodePose",
+      "namespace": "diagnostics",
+      "signature": "(ref: Required<NodeRef>): { position: Vec3; quaternion: [number, number, number, number]; explodeOffset: Vec3; }",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "运维诊断"
+    },
+    {
+      "api": "diagnostics.reset",
+      "namespace": "diagnostics",
+      "signature": "(): void",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "运维诊断"
+    },
+    {
+      "api": "dispose",
+      "namespace": "(viewer)",
+      "signature": "(): void",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "宿主生命周期"
+    },
+    {
+      "api": "environment.getEnvironment",
+      "namespace": "environment",
+      "signature": "(): { active: boolean; skylightTime: string; sceneWeather: \"Sunny\" | \"Cloudy\" | \"PartlyCloudy\" | \"Overcast\" | \"LightRain\" | \"ModerateRain\" | \"HeavyRain\" | \"LightSnow\" | \"ModerateSnow\" | \"HeavySnow\" | \"Foggy\" | \"Sand\" | \"Haze\" | \"auto\"; custom: { skyLight?: { skyLightIntensity?: number | undefined; nightIntensity?: number | undefined; skyLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; lowerHemisphereColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; } | undefined; sunLight?: { sunLightIntensity?: number | undefined; sunLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; sunElevation?: number | undefined; sunAzimuth?: number | undefined; enableSunLightShadow?: boolean | undefined; } | undefined; fog?: { fogInscatteringColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; fogDensity?: number | undefined; fogStartDistance?: number | undefined; } | undefined; weather?: { cloudIntensity?: number | undefined; rainAmount?: number | undefined; snowAmount?: number | undefined; } | undefined; }; post: Required<{ filter?: \"none\" | \"grayscale\" | \"sepia\" | \"cold\" | \"warm\" | undefined; exposure?: number | undefined; saturation?: number | undefined; contrast?: number | undefined; bloomIntensity?: number | undefined; bloomThreshold?: number | undefined; filterIntensity?: number | undefined; }>; }",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "get_scene_state"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "environment.getSceneCustomSettings",
+      "namespace": "environment",
+      "signature": "(): { skyLight?: { skyLightIntensity?: number | undefined; nightIntensity?: number | undefined; skyLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; lowerHemisphereColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; } | undefined; sunLight?: { sunLightIntensity?: number | undefined; sunLightColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; sunElevation?: number | undefined; sunAzimuth?: number | undefined; enableSunLightShadow?: boolean | undefined; } | undefined; fog?: { fogInscatteringColor?: { r: number; g: number; b: number; a?: number | undefined; } | undefined; fogDensity?: number | undefined; fogStartDistance?: number | undefined; } | undefined; weather?: { cloudIntensity?: number | undefined; rainAmount?: number | undefined; snowAmount?: number | undefined; } | undefined; }",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "环境自定义参数，随 set_environment 扩展"
+    },
+    {
+      "api": "environment.getScenePostSettings",
+      "namespace": "environment",
+      "signature": "(): Required<{ filter?: \"none\" | \"grayscale\" | \"sepia\" | \"cold\" | \"warm\" | undefined; exposure?: number | undefined; saturation?: number | undefined; contrast?: number | undefined; bloomIntensity?: number | undefined; bloomThreshold?: number | undefined; filterIntensity?: number | undefined; }>",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "get_scene_state 通过 environment.getEnvironment 一次读取全部环境"
+    },
+    {
+      "api": "environment.getSceneWeather",
+      "namespace": "environment",
+      "signature": "(): \"Sunny\" | \"Cloudy\" | \"PartlyCloudy\" | \"Overcast\" | \"LightRain\" | \"ModerateRain\" | \"HeavyRain\" | \"LightSnow\" | \"ModerateSnow\" | \"HeavySnow\" | \"Foggy\" | \"Sand\" | \"Haze\" | \"auto\"",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "get_scene_state 通过 environment.getEnvironment 一次读取全部环境"
+    },
+    {
+      "api": "environment.getSkylightTime",
+      "namespace": "environment",
+      "signature": "(): string",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "get_scene_state 通过 environment.getEnvironment 一次读取全部环境"
+    },
+    {
+      "api": "environment.reset",
+      "namespace": "environment",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_environment"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "environment.setSceneCustomSettings",
+      "namespace": "environment",
+      "signature": "(settings: EnvironmentSettings): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "环境自定义参数（雾、风等），随 set_environment 扩展"
+    },
+    {
+      "api": "environment.setScenePostSettings",
+      "namespace": "environment",
+      "signature": "(settings: PostSettings): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_environment"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "environment.setSceneWeather",
+      "namespace": "environment",
+      "signature": "(weather: SceneWeather, durationSeconds?: number): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_environment"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "environment.setSkylightTime",
+      "namespace": "environment",
+      "signature": "(time: string, durationSeconds?: number): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_environment"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "getCapabilities",
+      "namespace": "(viewer)",
+      "signature": "(): { version: string; renderer: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "宿主能力探测"
+    },
+    {
+      "api": "getState",
+      "namespace": "(viewer)",
+      "signature": "(): ViewerState",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "宿主生命周期状态"
+    },
+    {
+      "api": "hierarchy.getHiddenNodes",
+      "namespace": "hierarchy",
+      "signature": "(): Array<Required<NodeRef>>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "(案例目录)",
+        "reset_scene",
+        "set_visible"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "hierarchy.getNodes",
+      "namespace": "hierarchy",
+      "signature": "(entityId: string): { nodeKey: string; nodeName: string; name: string; parentKey: string | null; pivot: [number, number, number]; motionAxis: [number, number, number]; explodeOffset: [number, number, number]; nodeIndex?: number | undefined; }[]",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "部件级操作（\"打开泵的外壳\"）需要节点层级，待接入"
+    },
+    {
+      "api": "hierarchy.getTree",
+      "namespace": "hierarchy",
+      "signature": "(): { nodes: { nodeKey: string; nodeName: string; name: string; parentKey: string | null; pivot: [number, number, number]; motionAxis: [number, number, number]; explodeOffset: [number, number, number]; nodeIndex?: number | undefined; }[]; name: string; entityId: string; kind: \"model\" | \"group\"; parentId: string | null; transform: { position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; }; visible: boolean; renderMode: \"standard\" | \"instanced\"; material: { color?: string | undefined; metalness?: number | undefined; roughness?: number | undefined; }; businessId?: string | undefined; customData?: unknown; assetRef?: { assetId: string; assetRevision: string; } | undefined; }[]",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "部件级操作需要节点层级，待接入"
+    },
+    {
+      "api": "hierarchy.setNodeVisible",
+      "namespace": "hierarchy",
+      "signature": "(refs: Array<Required<NodeRef>>, visible: boolean): void",
+      "doc": "Shows / hides semantic nodes for this session only (not written to the scene document).",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_visible"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "hierarchy.showAllNodes",
+      "namespace": "hierarchy",
+      "signature": "(): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_visible"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "measurements.clear",
+      "namespace": "measurements",
+      "signature": "(): void",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "交互测量模式；AI 测距使用 measurements.distance"
+    },
+    {
+      "api": "measurements.distance",
+      "namespace": "measurements",
+      "signature": "(first: Vec3, second: Vec3): number",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "measure_distance"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "measurements.enable",
+      "namespace": "measurements",
+      "signature": "(enabled: boolean): void",
+      "doc": "Same as start() / end().",
+      "status": "interactive",
+      "tools": [],
+      "reason": "交互测量模式"
+    },
+    {
+      "api": "measurements.end",
+      "namespace": "measurements",
+      "signature": "(): void",
+      "doc": "wdpapi Measure.End: leaves measuring mode and removes the measurement graphics.",
+      "status": "interactive",
+      "tools": [],
+      "reason": "交互测量模式"
+    },
+    {
+      "api": "measurements.get",
+      "namespace": "measurements",
+      "signature": "(): { points: [number, number, number][]; distance: number | null; }",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "交互测量模式"
+    },
+    {
+      "api": "measurements.isActive",
+      "namespace": "measurements",
+      "signature": "(): boolean",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "交互测量模式"
+    },
+    {
+      "api": "measurements.start",
+      "namespace": "measurements",
+      "signature": "(): void",
+      "doc": "wdpapi Measure.Start: click two model surface points to measure. Exit with end().",
+      "status": "interactive",
+      "tools": [],
+      "reason": "交互测量模式"
+    },
+    {
+      "api": "motion.get",
+      "namespace": "motion",
+      "signature": "(entity: Entity | string): { kind: MotionKind; state: MotionState; progress: number; passes: number; }[]",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "get_scene_state 通过 motion.list 读取全部运动"
+    },
+    {
+      "api": "motion.list",
+      "namespace": "motion",
+      "signature": "(): { eid: string; kind: MotionKind; state: MotionState; }[]",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "get_scene_state"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.moveAlongPath",
+      "namespace": "motion",
+      "signature": "(options: { entity: Entity | string; path: Entity | string; } & PathMotion): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "move_along_path"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.playLocation",
+      "namespace": "motion",
+      "signature": "(options: { entity: Entity | string; } & LocationMotion): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "animate_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.playRotation",
+      "namespace": "motion",
+      "signature": "(options: { entity: Entity | string; } & RotationMotion): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "按关键帧旋转（\"阀门转到 90 度再回来\"）"
+    },
+    {
+      "api": "motion.playScale",
+      "namespace": "motion",
+      "signature": "(options: { entity: Entity | string; } & ScaleMotion): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "animate_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.playSelfRotation",
+      "namespace": "motion",
+      "signature": "(options: { entity: Entity | string; } & SelfRotationMotion): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "animate_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.stop",
+      "namespace": "motion",
+      "signature": "(entity: Entity | string, kind?: MotionKind, options?: { restore?: boolean; }): Promise<void>",
+      "doc": "Stops motion; restore=true returns to the pose before the motion, otherwise the current pose is kept and saved.",
+      "status": "covered",
+      "tools": [
+        "animate_entities",
+        "clear_agent_overlays",
+        "locate_entities",
+        "move_along_path",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.stopAll",
+      "namespace": "motion",
+      "signature": "(options?: { restore?: boolean; }): Promise<void>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "motion.update",
+      "namespace": "motion",
+      "signature": "(kind: MotionKind, options: { entity: Entity | string; state?: MotionState; } & Record<string, unknown>): void",
+      "doc": "Change state (Playing / Paused / Stopped) or restart a running motion with new options.",
+      "status": "planned",
+      "tools": [],
+      "reason": "暂停 / 继续运动（\"先停一下巡航\"）"
+    },
+    {
+      "api": "outline.clear",
+      "namespace": "outline",
+      "signature": "(): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "部件级描边，依赖 hierarchy 接入"
+    },
+    {
+      "api": "outline.list",
+      "namespace": "outline",
+      "signature": "(): { id: string; refs: NodeRef[]; style: z.infer<typeof OutlineStyleSchema>; }[]",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "部件级描边，依赖 hierarchy 接入"
+    },
+    {
+      "api": "outline.remove",
+      "namespace": "outline",
+      "signature": "(id: string): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "clear_agent_overlays",
+        "locate_entities",
+        "outline_entities",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "outline.set",
+      "namespace": "outline",
+      "signature": "(id: string, refs: NodeRef[], style?: OutlineStyle): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "clear_agent_overlays",
+        "locate_entities",
+        "outline_entities",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "picking.box",
+      "namespace": "picking",
+      "signature": "(rect: { x: number; y: number; width: number; height: number; }, options?: BoxSelectOptions): NodeRef[]",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "框选需要用户拖拽"
+    },
+    {
+      "api": "picking.cancelBoxSelect",
+      "namespace": "picking",
+      "signature": "(): void",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "框选交互"
+    },
+    {
+      "api": "picking.getEntitiesInViewport",
+      "namespace": "picking",
+      "signature": "(entityTypeFilter?: string[], bFilterForExclude?: boolean): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "wdpapi GetEntitiesInViewport: entities whose bounds intersect the camera frustum.",
+      "status": "covered",
+      "tools": [
+        "get_scene_state"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "picking.isBoxSelecting",
+      "namespace": "picking",
+      "signature": "(): boolean",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "框选交互"
+    },
+    {
+      "api": "picking.pick",
+      "namespace": "picking",
+      "signature": "(x: number, y: number): { ref: NodeRef; position: Vec3; } | null",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "按屏幕坐标拾取，供鼠标事件使用"
+    },
+    {
+      "api": "picking.startBoxSelect",
+      "namespace": "picking",
+      "signature": "(options?: BoxSelectOptions): Promise<{ rect: ScreenRect; refs: NodeRef[]; }>",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "框选交互"
+    },
+    {
+      "api": "picking.worldPointByScreenPos",
+      "namespace": "picking",
+      "signature": "(x: number, y: number): Vec3 | null",
+      "doc": "wdpapi PickWorldPointByScreenPos: world point under container pixel (x, y): model surface first, else ground y=0.",
+      "status": "internal",
+      "tools": [],
+      "reason": "屏幕坐标换算"
+    },
+    {
+      "api": "scene.add",
+      "namespace": "scene",
+      "signature": "(items: Entity | Record<string, unknown> | Array<Entity | Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "wdpapi Scene.Add: entity instances or `{ type, ...options }` JSON; resolves with the added entities.",
+      "status": "covered",
+      "tools": [
+        "add_heatmap",
+        "add_highlight_area",
+        "add_path",
+        "add_poi",
+        "add_range",
+        "add_text_label",
+        "locate_entities",
+        "measure_distance",
+        "move_along_path",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.clear",
+      "namespace": "scene",
+      "signature": "(typesToIgnore?: string[]): Promise<number>",
+      "doc": "wdpapi Scene.Clear(entityTypesToIgnore): removes every entity except the ignored types.",
+      "status": "internal",
+      "tools": [],
+      "reason": "清空整个场景（含业务覆盖物），风险高，不开放给 AI"
+    },
+    {
+      "api": "scene.clearByCustomId",
+      "namespace": "scene",
+      "signature": "(customIds: string[]): Promise<number>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"删掉业务方加的告警点\"：按业务编号删除"
+    },
+    {
+      "api": "scene.clearByEids",
+      "namespace": "scene",
+      "signature": "(eids: string[]): Promise<number>",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "Agent 覆盖物按 entityName 标签统一清除（clear_agent_overlays）"
+    },
+    {
+      "api": "scene.clearByEntityName",
+      "namespace": "scene",
+      "signature": "(names: string[]): Promise<number>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "clear_agent_overlays",
+        "locate_entities",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.clearByTypes",
+      "namespace": "scene",
+      "signature": "(types: string[]): Promise<number>",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "Agent 覆盖物按 entityName 标签统一清除（clear_agent_overlays）"
+    },
+    {
+      "api": "scene.create",
+      "namespace": "scene",
+      "signature": "(defaults: { type: string; } & Record<string, unknown>, batch: Array<Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "wdpapi Scene.Create(defaultParam, batchParams).",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "执行器使用 scene.add 的 JSON 形式创建覆盖物"
+    },
+    {
+      "api": "scene.creates",
+      "namespace": "scene",
+      "signature": "(list: Array<{ type: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "wdpapi Scene.Creates(jsonData[]).",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "执行器使用 scene.add 的 JSON 形式创建覆盖物"
+    },
+    {
+      "api": "scene.delete",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>): Promise<number>",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "Agent 覆盖物按 entityName 标签统一清除（clear_agent_overlays）"
+    },
+    {
+      "api": "scene.getAll",
+      "namespace": "scene",
+      "signature": "(): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "设备检索走案例目录（scene.getDocument 建索引）"
+    },
+    {
+      "api": "scene.getBoundingBox",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>): { eid: string; min: Vec3; max: Vec3; center: Vec3; size: Vec3; }[]",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "add_heatmap",
+        "add_highlight_area",
+        "add_path",
+        "add_poi",
+        "add_range",
+        "add_text_label",
+        "animate_entities",
+        "focus_entities",
+        "get_entity_detail",
+        "locate_entities",
+        "measure_distance",
+        "move_along_path",
+        "query_entities",
+        "reset_scene",
+        "set_clipping"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getByCustomId",
+      "namespace": "scene",
+      "signature": "(customIds: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "读取业务方覆盖物（告警点等）供 AI 回答"
+    },
+    {
+      "api": "scene.getByEids",
+      "namespace": "scene",
+      "signature": "(eids: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "(案例目录)",
+        "animate_entities",
+        "follow_entity",
+        "get_entity_detail",
+        "move_along_path",
+        "reset_scene",
+        "set_visible",
+        "transform_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getByEntityName",
+      "namespace": "scene",
+      "signature": "(names: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "get_scene_state"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getByTypes",
+      "namespace": "scene",
+      "signature": "(types: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"场景里有几个告警点\"：按类型读取覆盖物"
+    },
+    {
+      "api": "scene.getClipNames",
+      "namespace": "scene",
+      "signature": "(entityId: string): string[]",
+      "doc": "Names of the animation clips carried by a model entity's asset (playable with animations.playClip).",
+      "status": "covered",
+      "tools": [
+        "(案例目录)"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getDocument",
+      "namespace": "scene",
+      "signature": "(): SceneDocument",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "(案例目录)"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getInstanceId",
+      "namespace": "scene",
+      "signature": "(): string | null",
+      "doc": "Scene instance id of the current load (changes on every reload, also of the same revision).",
+      "status": "internal",
+      "tools": [],
+      "reason": "场景实例标识，供 DSL 命令会话做过期判定，不面向对话"
+    },
+    {
+      "api": "scene.getRenderedColors",
+      "namespace": "scene",
+      "signature": "(entityId: string): Array<{ color: string; weight: number; }>",
+      "doc": "A model entity's own colours (case-document colour override, else the asset material colours) weighted by vertex count; textured materials without a tint are skipped and highlight styles are ignored. Used e.g. to find \"the blue devices\".",
+      "status": "covered",
+      "tools": [
+        "(案例目录)"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getRevision",
+      "namespace": "scene",
+      "signature": "(): string | null",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "(案例目录)"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.getTypesByEids",
+      "namespace": "scene",
+      "signature": "(eids: string[]): Record<string, \"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "设备类型来自案例目录"
+    },
+    {
+      "api": "scene.load",
+      "namespace": "scene",
+      "signature": "(document: SceneDocument, options?: { signal?: AbortSignal; preserveRuntime?: boolean; }): Promise<void>",
+      "doc": "Loads a scene document. `preserveRuntime: true` swaps in a new revision of the same scene while keeping business-added coverings, runtime state and the current camera pose (used by delivery auto-update).",
+      "status": "internal",
+      "tools": [],
+      "reason": "宿主加载案例（createTwinApp）"
+    },
+    {
+      "api": "scene.patch",
+      "namespace": "scene",
+      "signature": "(raw: SceneDocument): boolean",
+      "doc": "Applies a new revision of the loaded document in place when its structure is unchanged (same entities, hierarchy, assets and render batches): transforms, visibility, colours, names, bookmarks, environment and semantics. Returns false when a full `load` is required.",
+      "status": "internal",
+      "tools": [],
+      "reason": "编辑器就地应用草稿修改，不面向对话"
+    },
+    {
+      "api": "scene.registerAsset",
+      "namespace": "scene",
+      "signature": "(reference: AssetRef): Promise<void>",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "编辑器 / 宿主注册资产"
+    },
+    {
+      "api": "scene.setEntityHighlight",
+      "namespace": "scene",
+      "signature": "(options: { entities: Array<Entity | string>; bHighlight?: boolean; color?: string; }): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "clear_agent_overlays",
+        "highlight_entities",
+        "locate_entities",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.setEntityOutline",
+      "namespace": "scene",
+      "signature": "(options: { entities: Array<Entity | string>; bOutline?: boolean; color?: string; bCanbeOccluded?: boolean; }): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "clear_agent_overlays",
+        "locate_entities",
+        "outline_entities",
+        "play_tour",
+        "reset_scene"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.setLocation",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>, location: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "transform_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.setLocations",
+      "namespace": "scene",
+      "signature": "(items: Array<{ entity: Entity | string; location: Vec3; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "equivalent",
+      "tools": [],
+      "reason": "transform_entities 使用 scene.setLocation 逐个设置"
+    },
+    {
+      "api": "scene.setLocked",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>, bLocked?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"锁定设备不让点\""
+    },
+    {
+      "api": "scene.setRotator",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>, rotator: { pitch?: number; yaw?: number; roll?: number; }): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "transform_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.setScale3d",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>, scale3d: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "transform_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.setVisible",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>, bVisible?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "reset_scene",
+        "set_visible"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "scene.unload",
+      "namespace": "scene",
+      "signature": "(): void",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "宿主生命周期"
+    },
+    {
+      "api": "scene.update",
+      "namespace": "scene",
+      "signature": "(entities: Array<Entity | string>, patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "修改已创建的标注（\"把 POI 改成红色\"）"
+    },
+    {
+      "api": "scene.updateByCustomId",
+      "namespace": "scene",
+      "signature": "(customIds: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "修改业务方覆盖物"
+    },
+    {
+      "api": "scene.updateByCustomIds",
+      "namespace": "scene",
+      "signature": "(items: Array<{ customId: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "修改业务方覆盖物"
+    },
+    {
+      "api": "scene.updateByEntityName",
+      "namespace": "scene",
+      "signature": "(names: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "批量修改 Agent 标注样式"
+    },
+    {
+      "api": "scene.updateByEntityNames",
+      "namespace": "scene",
+      "signature": "(items: Array<{ entityName: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "批量修改 Agent 标注样式"
+    },
+    {
+      "api": "scene.updates",
+      "namespace": "scene",
+      "signature": "(items: Array<{ entity: Entity | string; data: Record<string, unknown>; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "修改已创建的标注"
+    },
+    {
+      "api": "selection.clear",
+      "namespace": "selection",
+      "signature": "(): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"选中泵1\"：与业务点击选中联动"
+    },
+    {
+      "api": "selection.get",
+      "namespace": "selection",
+      "signature": "(): NodeRef | null",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"我选中的这个是什么设备\"：读取用户当前选中"
+    },
+    {
+      "api": "selection.getStyle",
+      "namespace": "selection",
+      "signature": "(): { mode: \"outline\" | \"box\"; color: string; }",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "选中样式由宿主统一配置"
+    },
+    {
+      "api": "selection.isolate",
+      "namespace": "selection",
+      "signature": "(entityId: string | null): void",
+      "doc": "",
+      "status": "planned",
+      "tools": [],
+      "reason": "\"只看选中的\"：隔离显示"
+    },
+    {
+      "api": "selection.resetStyle",
+      "namespace": "selection",
+      "signature": "(): void",
+      "doc": "Restores the default selection highlight (GPU outline, #ffb020).",
+      "status": "internal",
+      "tools": [],
+      "reason": "选中样式由宿主统一配置"
+    },
+    {
+      "api": "selection.set",
+      "namespace": "selection",
+      "signature": "(selected: NodeRef | null, source?: string): void",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "focus_entities",
+        "locate_entities"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "selection.setStyle",
+      "namespace": "selection",
+      "signature": "(style: { mode?: \"outline\" | \"box\"; color?: string; }): void",
+      "doc": "Selection highlight: GPU outline (default) or bounding box. Instanced entities always use the box.",
+      "status": "internal",
+      "tools": [],
+      "reason": "选中样式由宿主统一配置"
+    },
+    {
+      "api": "tools.end",
+      "namespace": "tools",
+      "signature": "(): void",
+      "doc": "Leaves any pick tool and removes its helpers without returning data.",
+      "status": "interactive",
+      "tools": [],
+      "reason": "取点 / 画线交互工具"
+    },
+    {
+      "api": "tools.endPickPoint",
+      "namespace": "tools",
+      "signature": "(): [number, number, number][]",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "取点交互"
+    },
+    {
+      "api": "tools.endPickPolyline",
+      "namespace": "tools",
+      "signature": "(): [number, number, number][][]",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "画线交互"
+    },
+    {
+      "api": "tools.finishPolyline",
+      "namespace": "tools",
+      "signature": "(): void",
+      "doc": "Closes the polyline being drawn (same as double click); picking continues with a new line.",
+      "status": "interactive",
+      "tools": [],
+      "reason": "画线交互"
+    },
+    {
+      "api": "tools.getActive",
+      "namespace": "tools",
+      "signature": "(): \"point\" | \"polyline\" | null",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "取点 / 画线交互工具"
+    },
+    {
+      "api": "tools.getPickedPoints",
+      "namespace": "tools",
+      "signature": "(): [number, number, number][]",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "取点交互结果"
+    },
+    {
+      "api": "tools.getPickedPolylines",
+      "namespace": "tools",
+      "signature": "(): [number, number, number][][]",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "画线交互结果"
+    },
+    {
+      "api": "tools.startPickPoint",
+      "namespace": "tools",
+      "signature": "(options?: PickPointOptions): void",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "取点交互"
+    },
+    {
+      "api": "tools.startPickPolyline",
+      "namespace": "tools",
+      "signature": "(options?: PickPolylineOptions): void",
+      "doc": "",
+      "status": "interactive",
+      "tools": [],
+      "reason": "画线交互"
+    },
+    {
+      "api": "viewport.capture",
+      "namespace": "viewport",
+      "signature": "(options?: { type?: \"image/png\" | \"image/jpeg\" | \"image/webp\"; quality?: number; scale?: number; }): Promise<Blob>",
+      "doc": "",
+      "status": "covered",
+      "tools": [
+        "capture_screenshot"
+      ],
+      "reason": ""
+    },
+    {
+      "api": "viewport.getPixelRatio",
+      "namespace": "viewport",
+      "signature": "(): number",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "渲染质量由宿主配置"
+    },
+    {
+      "api": "viewport.setPixelRatio",
+      "namespace": "viewport",
+      "signature": "(ratio: number): void",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "渲染质量由宿主配置"
+    },
+    {
+      "api": "whenFrameRendered",
+      "namespace": "(viewer)",
+      "signature": "(): Promise<void>",
+      "doc": "",
+      "status": "internal",
+      "tools": [],
+      "reason": "宿主帧同步"
+    }
+  ]
+}

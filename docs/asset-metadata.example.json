@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0.0",
+  "assetId": "customer-pump-a",
+  "name": "客户泵组示例：请按实际资产修改",
+  "coordinateSystem": {
+    "unit": "m",
+    "upAxis": "Y",
+    "handedness": "right"
+  },
+  "source": {
+    "format": "glb",
+    "synthetic": false,
+    "licenseAcknowledged": true,
+    "description": "仅为填写示例。节点名、坐标、偏移、动画和授权信息必须由资产负责人确认，不能照抄参数。"
+  },
+  "nodes": [
+    {
+      "nodeKey": "assembly",
+      "nodeName": "PumpAssembly",
+      "name": "泵组总成",
+      "parentKey": null,
+      "pivot": [0, 0, 0],
+      "motionAxis": [0, 1, 0],
+      "explodeOffset": [0, 0, 0]
+    },
+    {
+      "nodeKey": "housing",
+      "nodeName": "PumpHousing",
+      "name": "壳体",
+      "parentKey": "assembly",
+      "pivot": [0, 0, 0],
+      "motionAxis": [1, 0, 0],
+      "explodeOffset": [0, 0, 0]
+    },
+    {
+      "nodeKey": "impeller",
+      "nodeName": "Impeller",
+      "name": "叶轮",
+      "parentKey": "assembly",
+      "pivot": [0, 0, 0],
+      "motionAxis": [1, 0, 0],
+      "explodeOffset": [0.6, 0, 0]
+    },
+    {
+      "nodeKey": "cover",
+      "nodeName": "ServiceCover",
+      "name": "检修盖",
+      "parentKey": "assembly",
+      "pivot": [0, 0, 0],
+      "motionAxis": [1, 0, 0],
+      "explodeOffset": [1.2, 0, 0]
+    }
+  ],
+  "clips": [
+    {
+      "name": "Spin",
+      "durationMs": 2000
+    }
+  ]
+}

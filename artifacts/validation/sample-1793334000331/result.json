@@ -1,0 +1,43 @@
+{
+  "assetId": "sample-1793334000331",
+  "assetRevision": "a-baef0cb65a567dce8164776b",
+  "url": "http://127.0.0.1:5185/?scene=scene-3a21ed56-992b-4c18-aa8c-2ec94fb67c92&revision=r-d99754df-52c1-4b3a-b101-ffa1267d0c6a",
+  "bounds": "包围盒（米）：X 0.3919 × Y 0.6418 × Z 0.3768",
+  "report": {
+    "pipelineVersion": "p1-model-import-1",
+    "bytes": 16268,
+    "triangles": 72,
+    "meshes": 6,
+    "materials": 6,
+    "nodes": 8,
+    "mappedNodes": 8,
+    "hasSkins": false,
+    "animations": [],
+    "requiredExtensions": [],
+    "synthetic": false,
+    "validation": {
+      "validatorVersion": "2.0.0-dev.3.10",
+      "errors": 0,
+      "warnings": 6
+    },
+    "warnings": [
+      "Server validates normalized GLB. Geometry optimization and engineering fidelity acceptance are not performed.",
+      "Generated node keys are stable within this asset revision, not cross-export BOM identifiers.",
+      "FBX normalized locally with Three.js r180; declared source unit=cm, up=Z. Verify dimensions against a reference.",
+      "FBX materials are approximated as glTF PBR. Procedural shaders, constraints and non-baked animation are not fidelity-guaranteed.",
+      "THREE.FBXLoader: unknown material type \"%s\". Defaulting to MeshPhongMaterial. unknown",
+      "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR: Emissive strength has no effect when the emissive factor is zero or undefined.",
+      "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR: Emissive strength has no effect when the emissive factor is zero or undefined.",
+      "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR: Emissive strength has no effect when the emissive factor is zero or undefined.",
+      "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR: Emissive strength has no effect when the emissive factor is zero or undefined.",
+      "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR: Emissive strength has no effect when the emissive factor is zero or undefined.",
+      "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR: Emissive strength has no effect when the emissive factor is zero or undefined."
+    ]
+  },
+  "source": {
+    "filename": "Test_chairTest_chairTest_chairTest_chairTest_chairTest_chairTest_chair.fbx",
+    "format": "fbx",
+    "originalHash": "45f79fffab88c12f45620756131146e1c2a472b4f495705db37064ec79a84afa"
+  },
+  "humanFidelityAccepted": false
+}
