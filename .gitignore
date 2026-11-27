@@ -13,3 +13,8 @@ artifacts/packages/
 *.log
 .data-backup-*/
 
+
+# 本机服务控制面板的个人配置（含本机绝对路径），模板见 services.example.json
+tools/service-panel/services.json
+tools/service-panel/logs/
+

@@ -1,6 +1,6 @@
 // 本机服务控制面板：查看运行状态 / IP / 端口，一键启动、停止、重启。零依赖，Node ≥ 18；Windows 与 Linux（麒麟 / UOS）通用。
-// 用法：Windows 双击 start-panel.bat；Linux 执行 ./start-panel.sh（或 node server.js），然后打开 http://127.0.0.1:5099
-// 配置：默认读取同目录 services.json；可用环境变量 PANEL_CONFIG 指定其他文件（部署机使用 services.kylin.json）。
+// 用法：Windows 双击 start-panel.bat；Linux 执行 node server.js，然后打开 http://127.0.0.1:5099
+// 配置：默认读取同目录 services.json（可从 services.example.json 复制后按本机路径修改）；环境变量 PANEL_CONFIG 可指定其他文件（部署机使用 services.kylin.json）。
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
