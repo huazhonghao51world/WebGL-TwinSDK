@@ -21,7 +21,8 @@ const busy = new Map(); // service id → 'starting' | 'stopping'
 const cwdOf = (svc) => path.resolve(path.dirname(CONFIG_FILE), svc.cwd || '.');
 
 const run = (file, args) => new Promise((resolve) => {
-  execFile(file, args, { windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => resolve(error && !stdout ? '' : stdout));
+  // LC_ALL=C：ps 的启动时间等字段固定为英文格式（麒麟默认中文 locale）。
+  execFile(file, args, { windowsHide: true, maxBuffer: 64 * 1024 * 1024, env: WIN ? process.env : { ...process.env, LC_ALL: 'C' } }, (error, stdout) => resolve(error && !stdout ? '' : stdout));
 });
 
 async function snapshotWindows() {
@@ -122,9 +123,9 @@ async function status() {
     const ports = [...new Set(instances.flatMap((i) => i.ports))].sort((a, b) => a - b);
     return {
       id: svc.id, name: svc.name, desc: svc.desc, cwd: cwdOf(svc), start: svc.start, noStart: Boolean(svc.noStart),
-      expectedPorts: svc.ports || {}, links: svc.links || [], instances, ports,
+      expectedPorts: svc.ports || {}, links: svc.links || [], instances, ports, multi: Boolean(svc.multi),
       state: busy.get(svc.id) || (instances.length ? (ports.length ? 'running' : 'starting') : 'stopped'),
-      hasLog: fs.existsSync(path.join(LOG_DIR, `${svc.id}.log`)),
+      hasLog: logFiles(svc).some((f) => fs.existsSync(f)),
     };
   });
   return { host: os.hostname(), platform: process.platform, ips: lanIps(), panelPort: PORT, services, at: Date.now() };
@@ -194,10 +195,15 @@ async function startService(id) {
   return { pid: child.pid, log: logFile };
 }
 
-function tail(file, lines = 300) {
-  if (!fs.existsSync(file)) return '';
-  const text = fs.readFileSync(file, 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
-  return text.split(/\r?\n/).slice(-lines).join('\n');
+/** 服务日志：面板自身记录的启动日志 + services 配置中 logs 列出的日志文件（相对配置文件目录）。 */
+function logFiles(svc) {
+  return [path.join(LOG_DIR, `${svc.id}.log`), ...(svc.logs || []).map((f) => path.resolve(path.dirname(CONFIG_FILE), f))];
+}
+function tail(files, lines = 300) {
+  return files.filter((f) => fs.existsSync(f)).map((file) => {
+    const text = fs.readFileSync(file, 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
+    return `===== ${path.basename(file)} =====\n${text.split(/\r?\n/).slice(-lines).join('\n')}`;
+  }).join('\n\n');
 }
 
 const send = (res, code, body, type = 'application/json; charset=utf-8') => {
@@ -214,7 +220,7 @@ http.createServer(async (req, res) => {
     if (m) {
       const [, id, action] = m;
       find(id);
-      if (action === 'log' && req.method === 'GET') return send(res, 200, tail(path.join(LOG_DIR, `${id}.log`)), 'text/plain; charset=utf-8');
+      if (action === 'log' && req.method === 'GET') return send(res, 200, tail(logFiles(find(id))), 'text/plain; charset=utf-8');
       if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
       if (action === 'start') return send(res, 200, await startService(id));
       if (action === 'stop') return send(res, 200, await stopService(id));
