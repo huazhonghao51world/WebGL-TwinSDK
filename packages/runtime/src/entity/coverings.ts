@@ -85,6 +85,23 @@ void main() {
       float dash = step(fract(u * 0.2 - t * 0.4), 0.55) * (1.0 - smoothstep(0.03, 0.05, d));
       a = max(0.14, max(edges, dash));
       c = mix(tint * 0.6, tint, max(edges, dash));
+    } else if (uMode == 14) {
+      // Evacuation: glowing green lane, white edge lines and bright chevrons running toward the exit (tip at the centre line, pointing along travel).
+      float edges = band(d, 0.42, 0.48);
+      float chev = fract(u * 0.5 - t * 0.9 + d * 0.9);
+      float arrow = smoothstep(0.0, 0.05, chev) * (1.0 - smoothstep(0.28, 0.36, chev)) * (1.0 - smoothstep(0.34, 0.4, d));
+      float lane = 0.28 + 0.12 * exp(-d * d * 8.0);
+      c = mix(tint * 0.55, vec3(1.0), edges * 0.85);
+      c = mix(c, mix(tint, vec3(1.0), 0.45), arrow);
+      a = max(lane, max(edges, arrow));
+    } else if (uMode == 15) {
+      // Flow light: near-transparent lane, thin luminous core and soft comets sliding toward the end (minimal, see-through).
+      float core = exp(-d * d * 70.0);
+      float halo = exp(-d * d * 7.0);
+      float x = fract(u * 0.07 - t * 0.32);
+      float comet = pow(x, 5.0) * (1.0 - smoothstep(0.965, 1.0, x));
+      c = mix(tint, vec3(1.0), clamp(core * 0.45 + comet * core * 0.9, 0.0, 1.0));
+      a = clamp(halo * 0.1 + core * 0.3 + comet * (0.25 * halo + 0.6 * core), 0.0, 0.92);
     }
     if (uTube == 1) {
       // Brushed-metal pipe: lambert-ish wrap + rim + specular streak relative to the camera.
@@ -287,7 +304,7 @@ const PATH_MODES: Record<string, { mode: number; pipe?: 'round' | 'square'; hidd
 };
 /** Preset-only looks that have no wdpapi 	ype equivalent. */
 const PATH_PRESET_MODES: Partial<Record<PathPreset, { mode: number; pipe?: 'round' | 'square'; hidden?: boolean }>> = {
-  conveyor: { mode: 10 }, energy_beam: { mode: 11 }, hazard_route: { mode: 12 }, agv_lane: { mode: 13 },
+  conveyor: { mode: 10 }, energy_beam: { mode: 11 }, hazard_route: { mode: 12 }, agv_lane: { mode: 13 }, evacuation: { mode: 14 }, flow_light: { mode: 15 },
 };
 export class PathRenderer extends MeshCovering<'Path'> {
   private progress: number | null = null;
@@ -919,6 +936,145 @@ export class WindowRenderer implements CoveringRenderer<'Window'> {
   dispose(): void { this.frameElement.src = 'about:blank'; this.element.remove(); this.object.removeFromParent(); }
 }
 
+/* ----------------------------------------------------------------------------- Fire */
+
+const FIRE_VERTEX = /* glsl */`
+attribute vec4 aSeed;            // x: phase 0..1, y: angle, z: radial 0..1, w: size jitter
+uniform float uTime; uniform float uLife; uniform float uHeight; uniform float uRadius; uniform float uSize;
+uniform vec2 uWind; uniform float uRise; uniform int uKind; uniform float uPixel;
+varying float vAge; varying float vSeed;
+void main() {
+  float age = fract(aSeed.x + uTime / uLife);
+  vAge = age; vSeed = aSeed.w;
+  float r = uRadius * sqrt(aSeed.z);
+  vec3 p;
+  if (uKind == 0) {
+    // Flame: tongues converge toward the axis as they rise, with turbulent sway.
+    float shrink = 1.0 - age * 0.85;
+    float sway = sin(uTime * 7.0 + aSeed.y * 5.0 + age * 9.0) * 0.12 * uHeight * age;
+    p = vec3(cos(aSeed.y) * r * shrink + sway, age * uHeight * (0.7 + 0.3 * aSeed.w), sin(aSeed.y) * r * shrink + cos(uTime * 6.0 + aSeed.y * 3.0) * 0.08 * uHeight * age);
+  } else if (uKind == 1) {
+    // Embers: fast sparks climbing and drifting with the wind.
+    p = vec3(cos(aSeed.y) * r * 0.6, age * uHeight * 2.2, sin(aSeed.y) * r * 0.6);
+    p.x += sin(uTime * 3.0 + aSeed.y * 11.0) * 0.4 * age;
+  } else {
+    // Smoke: billows widening with height.
+    float spread = 1.0 + age * 1.6;
+    p = vec3(cos(aSeed.y) * r * 0.5 * spread, uHeight * 0.6 + age * uRise, sin(aSeed.y) * r * 0.5 * spread);
+    p.x += sin(uTime * 0.7 + aSeed.y * 4.0) * age * uRadius;
+  }
+  p.xz += uWind * age * age * (uKind == 2 ? uRise * 0.12 : uHeight * 0.25);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  float grow = uKind == 0 ? (1.0 - age * 0.75) : uKind == 1 ? 0.18 : (0.5 + age * 1.3);
+  // Cap sprite size in pixels: close-up views would otherwise fill the screen and explode overdraw.
+  gl_PointSize = min(uSize * grow * (0.6 + 0.8 * aSeed.w) * uPixel / max(-mv.z, 0.5), uKind == 2 ? 140.0 : 90.0);
+  gl_Position = projectionMatrix * mv;
+}`;
+const FIRE_FRAGMENT = /* glsl */`
+uniform vec3 uColor; uniform vec3 uCore; uniform float uOpacity; uniform int uKind;
+varying float vAge; varying float vSeed;
+void main() {
+  vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0;
+  if (d > 1.0) discard;
+  float soft = 1.0 - smoothstep(0.2, 1.0, d);
+  vec3 c; float a;
+  if (uKind == 0) {
+    float heat = 1.0 - vAge;
+    c = mix(uColor * 0.6, mix(uColor, uCore, heat * heat), smoothstep(0.0, 0.5, heat));
+    c = mix(c, vec3(0.25, 0.04, 0.0), smoothstep(0.75, 1.0, vAge));
+    a = soft * smoothstep(0.0, 0.08, vAge) * (1.0 - smoothstep(0.55, 1.0, vAge));
+  } else if (uKind == 1) {
+    c = mix(uCore, uColor, vAge); a = (1.0 - smoothstep(0.3, 1.0, d)) * (1.0 - vAge) * step(0.55, vSeed);
+  } else {
+    c = uColor * (0.8 + 0.3 * vSeed);
+    a = soft * soft * 0.35 * smoothstep(0.0, 0.2, vAge) * (1.0 - smoothstep(0.45, 1.0, vAge));
+  }
+  gl_FragColor = vec4(c, a * uOpacity);
+}`;
+const FIRE_HEIGHT = { small: 1, medium: 2.5, large: 5 } as const;
+export class FireRenderer implements CoveringRenderer<'Fire'> {
+  readonly object = new THREE.Group();
+  private materials: THREE.ShaderMaterial[] = [];
+  private light: THREE.PointLight | null = null;
+  private glow: THREE.Mesh | null = null;
+  private lightBase = 0;
+  private speed = 1;
+  private systems(count: number, kind: 0 | 1 | 2, params: { life: number; height: number; radius: number; size: number; rise: number; wind: [number, number]; color: string; core: string; additive: boolean; opacity: number }): THREE.Points {
+    const seeds = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) { seeds[i * 4] = Math.random(); seeds[i * 4 + 1] = Math.random() * Math.PI * 2; seeds[i * 4 + 2] = Math.random(); seeds[i * 4 + 3] = Math.random(); }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3));
+    geometry.setAttribute('aSeed', new THREE.Float32BufferAttribute(seeds, 4));
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, params.height + params.rise / 2, 0), params.height + params.rise + params.radius * 4);
+    const color = parseHexa(params.color); const core = parseHexa(params.core);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: FIRE_VERTEX, fragmentShader: FIRE_FRAGMENT, transparent: true, depthWrite: false,
+      blending: params.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      uniforms: {
+        uTime: { value: 0 }, uLife: { value: params.life }, uHeight: { value: params.height }, uRadius: { value: params.radius }, uSize: { value: params.size },
+        uWind: { value: new THREE.Vector2(...params.wind) }, uRise: { value: params.rise }, uKind: { value: kind }, uPixel: { value: 600 },
+        uColor: { value: new THREE.Color(color.rgb) }, uCore: { value: new THREE.Color(core.rgb) }, uOpacity: { value: color.alpha * params.opacity },
+      },
+    });
+    this.materials.push(material);
+    const points = new THREE.Points(geometry, material);
+    points.frustumCulled = true;
+    points.renderOrder = kind === 2 ? 3 : 4;
+    return points;
+  }
+  update(data: EntityDataMap['Fire']): void {
+    this.reset();
+    const s = data.fireStyle;
+    const height = FIRE_HEIGHT[s.intensity] * s.scale;
+    const radius = s.radius * s.scale;
+    const rise = s.smokeHeight ?? height * 6;
+    const wind: [number, number] = [s.wind[0], s.wind[1]];
+    this.speed = s.speed;
+    const density = s.intensity === 'large' ? 1.3 : s.intensity === 'small' ? 0.6 : 1;
+    const flameSize = height * 0.55;
+    if (s.smoke) this.object.add(this.systems(Math.round(48 * density), 2, { life: 6, height, radius, size: height * 1.1, rise, wind, color: s.smokeColor, core: s.smokeColor, additive: false, opacity: 1 }));
+    this.object.add(this.systems(Math.round(180 * density), 0, { life: 0.9, height, radius, size: flameSize, rise, wind, color: s.flameColor, core: s.coreColor, additive: true, opacity: 0.9 }));
+    this.object.add(this.systems(Math.round(40 * density), 1, { life: 1.6, height, radius, size: flameSize * 0.6, rise, wind, color: s.flameColor, core: s.coreColor, additive: true, opacity: 1 }));
+    if (s.glow) {
+      const glow = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.8, 32), new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+        uniforms: { uColor: { value: new THREE.Color(parseHexa(s.flameColor).rgb) }, uTime: { value: 0 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 uColor; uniform float uTime; varying vec2 vUv; void main(){ float d = length(vUv - 0.5) * 2.0; float f = 0.8 + 0.2 * sin(uTime * 13.0) * sin(uTime * 7.3); gl_FragColor = vec4(uColor, pow(1.0 - clamp(d, 0.0, 1.0), 2.6) * 0.5 * f); }',
+      }));
+      glow.rotation.x = -Math.PI / 2;
+      glow.position.y = 0.04;
+      this.materials.push(glow.material as THREE.ShaderMaterial);
+      this.glow = glow;
+      this.object.add(glow);
+    }
+    if (s.light) {
+      this.lightBase = 6 * height;
+      this.light = new THREE.PointLight(new THREE.Color(parseHexa(s.flameColor).rgb), this.lightBase, height * 8, 1.6);
+      this.light.position.set(0, height * 0.5, 0);
+      this.object.add(this.light);
+    }
+    this.object.position.set(...data.location);
+  }
+  frame(context: FrameContext): void {
+    const t = context.seconds * this.speed;
+    // Point size in pixels at 1 m distance: viewport height / (2 tan(fov/2)).
+    const pixel = context.viewport.height / (2 * Math.tan(THREE.MathUtils.degToRad(context.camera.fov) / 2));
+    for (const material of this.materials) {
+      if (material.uniforms.uTime) material.uniforms.uTime.value = t;
+      if (material.uniforms.uPixel) material.uniforms.uPixel.value = pixel;
+    }
+    if (this.light) this.light.intensity = this.lightBase * (0.75 + 0.15 * Math.sin(t * 17) + 0.1 * Math.sin(t * 7.7));
+  }
+  pickables(): THREE.Object3D[] { return this.glow ? [this.glow] : []; }
+  bounds(): THREE.Box3 { return new THREE.Box3().setFromObject(this.object); }
+  private reset(): void {
+    for (const child of [...this.object.children]) disposeObject(child);
+    this.materials = []; this.light = null; this.glow = null;
+  }
+  dispose(): void { this.reset(); this.object.removeFromParent(); }
+}
+
 export function createRenderer(type: CoveringType, layer: HTMLElement, pois: PoiLayer): CoveringRenderer {
   switch (type) {
     case 'Poi': return new PoiRenderer(pois);
@@ -930,6 +1086,7 @@ export function createRenderer(type: CoveringType, layer: HTMLElement, pois: Poi
     case 'HeatMap': return new HeatMapRenderer();
     case 'HighlightArea': return new HighlightAreaRenderer();
     case 'Vtk': return new VtkRenderer(layer);
+    case 'Fire': return new FireRenderer();
   }
 }
 export type { Vec3 };

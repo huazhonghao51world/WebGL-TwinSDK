@@ -80,6 +80,11 @@
     "scene.getByTypes": { "category": "planned", "reason": "\"场景里有几个告警点\"：按类型读取覆盖物" },
     "scene.getTypesByEids": { "category": "equivalent", "reason": "设备类型来自案例目录" },
     "scene.load": { "category": "internal", "reason": "宿主加载案例（createTwinApp）" },
+
+    "scene.reveal": { "category": "internal", "reason": "交付端在场景配置包应用后显示场景，生命周期接口" },
+
+
+    "scene.isRevealed": { "category": "internal", "reason": "交付端判断场景是否已完全显示，生命周期接口" },
     "scene.registerAsset": { "category": "internal", "reason": "编辑器 / 宿主注册资产" },
     "scene.setLocations": { "category": "equivalent", "reason": "transform_entities 使用 scene.setLocation 逐个设置" },
     "scene.setLocked": { "category": "planned", "reason": "\"锁定设备不让点\"" },

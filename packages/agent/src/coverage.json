@@ -1,5 +1,5 @@
 {
-  "surfaceCount": 160,
+  "surfaceCount": 162,
   "covered": 58,
   "applicable": 101,
   "categories": {
@@ -27,7 +27,7 @@
   "byStatus": {
     "covered": 58,
     "planned": 43,
-    "internal": 26,
+    "internal": 28,
     "interactive": 21,
     "equivalent": 12
   },
@@ -1055,7 +1055,7 @@
     {
       "api": "diagnostics.exportSession",
       "namespace": "diagnostics",
-      "signature": "(): { version: string; timestamp: string; capabilities: { version: string; renderer: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }; metrics: ViewerMetrics; }",
+      "signature": "(): { version: string; timestamp: string; capabilities: { version: string; renderer: string; threeRevision: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }; metrics: ViewerMetrics; }",
       "doc": "",
       "status": "internal",
       "tools": [],
@@ -1204,7 +1204,7 @@
     {
       "api": "getCapabilities",
       "namespace": "(viewer)",
-      "signature": "(): { version: string; renderer: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }",
+      "signature": "(): { version: string; renderer: string; threeRevision: string; coordinates: string; available: string[]; unavailable: string[]; limits: { maxEntities: number; maxTransformNodes: number; maxCoverings: number; }; }",
       "doc": "",
       "status": "internal",
       "tools": [],
@@ -1517,7 +1517,7 @@
     {
       "api": "picking.getEntitiesInViewport",
       "namespace": "picking",
-      "signature": "(entityTypeFilter?: string[], bFilterForExclude?: boolean): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "signature": "(entityTypeFilter?: string[], bFilterForExclude?: boolean): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]",
       "doc": "wdpapi GetEntitiesInViewport: entities whose bounds intersect the camera frustum.",
       "status": "covered",
       "tools": [
@@ -1564,7 +1564,7 @@
     {
       "api": "scene.add",
       "namespace": "scene",
-      "signature": "(items: Entity | Record<string, unknown> | Array<Entity | Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(items: Entity | Record<string, unknown> | Array<Entity | Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "wdpapi Scene.Add: entity instances or `{ type, ...options }` JSON; resolves with the added entities.",
       "status": "covered",
       "tools": [
@@ -1635,7 +1635,7 @@
     {
       "api": "scene.create",
       "namespace": "scene",
-      "signature": "(defaults: { type: string; } & Record<string, unknown>, batch: Array<Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(defaults: { type: string; } & Record<string, unknown>, batch: Array<Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "wdpapi Scene.Create(defaultParam, batchParams).",
       "status": "equivalent",
       "tools": [],
@@ -1644,7 +1644,7 @@
     {
       "api": "scene.creates",
       "namespace": "scene",
-      "signature": "(list: Array<{ type: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(list: Array<{ type: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "wdpapi Scene.Creates(jsonData[]).",
       "status": "equivalent",
       "tools": [],
@@ -1662,7 +1662,7 @@
     {
       "api": "scene.getAll",
       "namespace": "scene",
-      "signature": "(): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "signature": "(): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]",
       "doc": "",
       "status": "equivalent",
       "tools": [],
@@ -1696,7 +1696,7 @@
     {
       "api": "scene.getByCustomId",
       "namespace": "scene",
-      "signature": "(customIds: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "signature": "(customIds: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1705,7 +1705,7 @@
     {
       "api": "scene.getByEids",
       "namespace": "scene",
-      "signature": "(eids: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "signature": "(eids: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]",
       "doc": "",
       "status": "covered",
       "tools": [
@@ -1723,7 +1723,7 @@
     {
       "api": "scene.getByEntityName",
       "namespace": "scene",
-      "signature": "(names: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "signature": "(names: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]",
       "doc": "",
       "status": "covered",
       "tools": [
@@ -1734,7 +1734,7 @@
     {
       "api": "scene.getByTypes",
       "namespace": "scene",
-      "signature": "(types: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]",
+      "signature": "(types: string[]): Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1796,16 +1796,25 @@
     {
       "api": "scene.getTypesByEids",
       "namespace": "scene",
-      "signature": "(eids: string[]): Record<string, \"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">",
+      "signature": "(eids: string[]): Record<string, \"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">",
       "doc": "",
       "status": "equivalent",
       "tools": [],
       "reason": "设备类型来自案例目录"
     },
     {
+      "api": "scene.isRevealed",
+      "namespace": "scene",
+      "signature": "(): boolean",
+      "doc": "False only while a scene loaded with `deferReveal` is waiting for `reveal()` (or still being revealed).",
+      "status": "internal",
+      "tools": [],
+      "reason": "交付端判断场景是否已完全显示，生命周期接口"
+    },
+    {
       "api": "scene.load",
       "namespace": "scene",
-      "signature": "(document: SceneDocument, options?: { signal?: AbortSignal; preserveRuntime?: boolean; }): Promise<void>",
+      "signature": "(document: SceneDocument, options?: { signal?: AbortSignal; preserveRuntime?: boolean; deferReveal?: boolean; }): Promise<void>",
       "doc": "Loads a scene document. `preserveRuntime: true` swaps in a new revision of the same scene while keeping business-added coverings, runtime state and the current camera pose (used by delivery auto-update).",
       "status": "internal",
       "tools": [],
@@ -1828,6 +1837,15 @@
       "status": "internal",
       "tools": [],
       "reason": "编辑器 / 宿主注册资产"
+    },
+    {
+      "api": "scene.reveal",
+      "namespace": "scene",
+      "signature": "(): Promise<void>",
+      "doc": "Shows a scene loaded with `deferReveal: true`. Compiles every material with the final lights first (KHR_parallel_shader_compile when available, off the render loop), so the first visible frame does not compile hundreds of shader programs at once — weak / domestic GPUs time out on that frame.",
+      "status": "internal",
+      "tools": [],
+      "reason": "交付端在场景配置包应用后显示场景，生命周期接口"
     },
     {
       "api": "scene.setEntityHighlight",
@@ -1862,7 +1880,7 @@
     {
       "api": "scene.setLocation",
       "namespace": "scene",
-      "signature": "(entities: Array<Entity | string>, location: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(entities: Array<Entity | string>, location: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "covered",
       "tools": [
@@ -1874,7 +1892,7 @@
     {
       "api": "scene.setLocations",
       "namespace": "scene",
-      "signature": "(items: Array<{ entity: Entity | string; location: Vec3; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(items: Array<{ entity: Entity | string; location: Vec3; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "equivalent",
       "tools": [],
@@ -1883,7 +1901,7 @@
     {
       "api": "scene.setLocked",
       "namespace": "scene",
-      "signature": "(entities: Array<Entity | string>, bLocked?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(entities: Array<Entity | string>, bLocked?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1892,7 +1910,7 @@
     {
       "api": "scene.setRotator",
       "namespace": "scene",
-      "signature": "(entities: Array<Entity | string>, rotator: { pitch?: number; yaw?: number; roll?: number; }): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(entities: Array<Entity | string>, rotator: { pitch?: number; yaw?: number; roll?: number; }): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "covered",
       "tools": [
@@ -1904,7 +1922,7 @@
     {
       "api": "scene.setScale3d",
       "namespace": "scene",
-      "signature": "(entities: Array<Entity | string>, scale3d: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(entities: Array<Entity | string>, scale3d: Vec3): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "covered",
       "tools": [
@@ -1916,7 +1934,7 @@
     {
       "api": "scene.setVisible",
       "namespace": "scene",
-      "signature": "(entities: Array<Entity | string>, bVisible?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(entities: Array<Entity | string>, bVisible?: boolean): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "covered",
       "tools": [
@@ -1937,7 +1955,7 @@
     {
       "api": "scene.update",
       "namespace": "scene",
-      "signature": "(entities: Array<Entity | string>, patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(entities: Array<Entity | string>, patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1946,7 +1964,7 @@
     {
       "api": "scene.updateByCustomId",
       "namespace": "scene",
-      "signature": "(customIds: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(customIds: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1955,7 +1973,7 @@
     {
       "api": "scene.updateByCustomIds",
       "namespace": "scene",
-      "signature": "(items: Array<{ customId: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(items: Array<{ customId: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1964,7 +1982,7 @@
     {
       "api": "scene.updateByEntityName",
       "namespace": "scene",
-      "signature": "(names: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(names: string[], patch: Record<string, unknown>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1973,7 +1991,7 @@
     {
       "api": "scene.updateByEntityNames",
       "namespace": "scene",
-      "signature": "(items: Array<{ entityName: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(items: Array<{ entityName: string; } & Record<string, unknown>>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],
@@ -1982,7 +2000,7 @@
     {
       "api": "scene.updates",
       "namespace": "scene",
-      "signature": "(items: Array<{ entity: Entity | string; data: Record<string, unknown>; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\">[]>",
+      "signature": "(items: Array<{ entity: Entity | string; data: Record<string, unknown>; }>): Promise<Entity<\"Static\" | \"Poi\" | \"Window\" | \"Range\" | \"Path\" | \"Parabola\" | \"Text3D\" | \"HeatMap\" | \"HighlightArea\" | \"Vtk\" | \"Fire\">[]>",
       "doc": "",
       "status": "planned",
       "tools": [],

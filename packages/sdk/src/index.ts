@@ -2,7 +2,7 @@ export { createTwinViewer, TwinViewer } from '@twin/runtime';
 export type { ViewerOptions, ViewerEvents, ViewerMetrics, ViewerState, PlaybackState, EntityPatch, Annotation, Anchor } from '@twin/runtime';
 export type { BoxSelectOptions, CameraLimits, ResolvedCameraLimits, OutlineStyle, ScreenRect } from '@twin/runtime';
 export {
-  Entity, Static, Poi, Window, Range, Path, Parabola, Text3D, HeatMap, HighlightArea, Vtk, createEntity,
+  Entity, Static, Poi, Window, Range, Path, Parabola, Text3D, HeatMap, HighlightArea, Vtk, Fire, createEntity,
   COVERING_TYPES, ENTITY_TYPES, PATH_TYPES, RANGE_TYPES, RANGE_FILL_TYPES, VTK_COLOR_MAPS, EntitySchemas, parseHexa,
   configureVtkLoader, parseVtkLegacy, parseEnsightCase, parseEnsightGeometry, readEnsightVariable, extractSurface, surfaceValues, listFields, decodeVolume,
 } from '@twin/runtime';

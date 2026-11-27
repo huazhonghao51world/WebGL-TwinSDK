@@ -1,5 +1,105 @@
 # Changelog
 
+## 0.7.7
+
+- 新增 Path 预设 `flow_light`：近乎透明的通道、细亮芯与朝终点滑动的柔和流光（简约、有透感），可用 `color` 覆盖主色。
+- `createSceneAgent({ persona })`：助手名称写入 system prompt，用于自称与自我介绍（如“AI小新”）。
+
+## 0.7.6
+
+- 低显存模式（compact：贴图 512、关抗锯齿、像素比 ≤ 1、阴影限额、POI CPU mip）只由页面地址 `?gpu=compact` 决定（查询串或 hash 路由参数均可），不再按显卡型号自动降档。
+- WebGL 上下文丢失后不再自动记住低显存模式并刷新页面，只输出提示；`reloadOnContextLoss` 选项保留但不再生效。旧版本留在当前标签页的降档标记在未指定 `?gpu=compact` 时自动清除。
+
+## 0.7.5
+
+- 本地缓存命中加速：交付资产在写入 IndexedDB 前已校验过 SHA-256。非安全上下文（局域网 http，无 WebCrypto）下读取缓存不再用 JS 实现重新计算哈希（约 200 MB 场景节省数秒），安全上下文仍用原生摘要复核。
+
+## 0.7.4
+
+- 场景“完全加载”信号：`deferReveal` 场景在 `viewer.scene.reveal()` 逐个显示实体时派发 `scene.progress`（`stage: 'reveal'`），全部显示完成后派发 `scene.revealed`；新增 `viewer.scene.isRevealed()`。
+- `createTwinApp` 进度：`deferReveal` 时下载 / 解析占 10–80%，返回时报告 80%，其余由页面在应用场景配置包与 `reveal` 期间报告。
+- `viewer.scene.reveal()` 并发调用共享同一次显示。
+
+## 0.7.3
+
+- 与 0.7.2 内容相同，重新构建（0.7.2 发布时构建在 SDK 接口清单检查阶段中止，包内仍是 0.7.1 的产物）。请勿使用 0.7.2。
+
+## 0.7.2
+
+- 控制台签名横幅的“内核”改为读取实际的 three.js 版本（此前写死为 r180，实际内核 0.7.1 起已是 r187）。
+- `viewer.getCapabilities()` 新增 `threeRevision`。
+
+## 0.7.1
+
+- 与 0.7.0 内容相同，重新构建：0.7.0 发布时构建在类型检查阶段中止，包内仍是 0.6.15 的产物（three 0.180）。请勿使用 0.7.0。
+
+## 0.7.0
+
+- three.js 升级到 **0.187.0**（与场景组工作台 xy-source 一致）。场景配置包（customApi）由宿主注入 three，同步运行在 0.187 上：包内按 0.187 编写的自定义着色器片段、PMREM 环境贴图预滤波与工作台完全相同。
+- 阴影类型改为 `PCFShadowMap`（three r182 起已移除 PCFSoft，自动回退并告警；与工作台一致）。
+- 依赖 `@types/three` 0.187.0。
+
+## 0.6.15
+
+- 场景资产并行下载与解码（此前逐个串行），贴图解码仍共用一个限流队列（最多 4 张同时解码）。
+- `viewer.scene.reveal()` 的逐个实体显示顺序改为资产解码完成的先后顺序（同场景组工作台：谁先就绪谁先出现，最大的库区楼 / 生产楼最后）。
+
+## 0.6.14
+
+- `viewer.scene.reveal()` 改为逐个实体显示（同场景组工作台的逐块加载）：从网格最少的实体到最多的实体，每次只编译该实体的着色器、显示后等两帧让驱动完成缓冲区与贴图上传，再显示下一个。不再在同一帧内编译并上传整个场景（弱显卡 / 国产卡在这一帧上 GPU 超时、上下文丢失）。
+
+## 0.6.13
+
+- 国产 / Mesa 驱动显卡（含芯动风华三号）兼容：POI 图集改为 CPU 生成各级 mip 后用 `texSubImage3D` 直接上传，不再经帧缓冲做 GPU 拷贝（这些驱动上会出现帧缓冲附件尺寸不一致、着色器校验失败与上下文丢失）；图集一次分配，不再用 GPU 拷贝扩容。低显存模式同样启用。
+- 低显存模式：阴影贴图上限平行光 1024² / 聚光灯 256²，只保留最强一盏平行光与最多两盏聚光灯投影（业务或场景配置包之后调大也会被限制）；动画播放时阴影最多 2 s 刷新一次；描边 / 后处理合成目标不用 MSAA 与半精度浮点。
+- 识别 Mesa 驱动为低显存显卡。
+
+## 0.6.12
+
+- 静态阴影：动画播放或运镜期间阴影限频刷新（低显存模式 500 ms，其他 200 ms），不再每帧重绘全部阴影贴图；动画停止后补刷一次。
+
+## 0.6.11
+
+- 自动实例化（`autoInstancing`，默认开启）：静态模型内几何体与材质相同、24 m 网格内 3 个以上的网格，加载时合为一个 `InstancedMesh` 绘制（参照场景组工作台对室内设备的合批）。原网格留在层级中用于拾取、节点显隐、包围盒与 `getMeshes()`；被染色、描边或被扩展换材质的网格自动改为单独绘制。XY 1.1.4 室内设备由约 6700 次绘制降为数百次。
+- 静态阴影：不再每帧重绘阴影贴图，仅在投影光源变化、模型移动 / 显隐 / 换材质、动画播放或运镜时刷新（同场景组工作台）。业务自行设置 `shadowMap.autoUpdate = false` 时由业务控制。
+
+## 0.6.10
+
+- 新增延迟显示：`createTwinApp({ deferReveal: true })` / `viewer.scene.load(doc, { deferReveal: true })` 加载后模型保持隐藏，业务应用场景配置包（灯光、材质）后调用 `viewer.scene.reveal()`。reveal 先按最终灯光用 `compileAsync` 并行编译全部材质，再显示场景并生成阴影；避免先按默认灯光画一帧、配置包改灯后再全部重编，弱显卡（国产卡）在这一帧上 GPU 超时卡死。自动换版时同样生效。
+
+## 0.6.9
+
+- GPU 显存预算：模型贴图在解码时按最长边缩小（不先按原尺寸解码），同时最多解码 4 张。新增选项 `textureMaxSize`（`createTwinApp` / `createTwinViewer`）：默认 `'auto'` 为 1024；国产 / 集显 / 软件渲染显卡（按 WebGL 渲染器名识别）、URL 带 `?gpu=compact`、或本标签页发生过 WebGL 上下文丢失时为 512，并关闭抗锯齿、像素比不超过 1。`'original'` 保持原尺寸。
+- WebGL 上下文丢失（显存不足 / 驱动重置）后，记住低显存模式并自动刷新页面一次（同一标签页不会重复刷新），同时写入 `xybk:compact-webgl` 让场景配置包降低阴影分辨率。可用 `reloadOnContextLoss: false` 关闭。
+- `diagnostics.getMetrics()` 新增 `gpuProfile`、`textureMaxSize`。
+
+## 0.6.8
+
+- Path `evacuation` preset: chevrons now point along the direction of travel (they were drawn backwards while moving forwards).
+
+## 0.6.7
+
+- Fire: lighter and finer effect - fewer particles (flame 180 / embers 40 / smoke 48 at medium), smaller flame sprites, thinner smoke column, smaller ground glow, and sprite size capped in pixels to bound overdraw in close-ups.
+- Fire: `fireStyle.light` now defaults to `false` (adding a point light recompiled every lit material and stalled the frame).
+
+## 0.6.6
+
+- 新增覆盖物 `Fire`（火情特效）：`scene.add({ type: 'Fire', location, fireStyle })`。GPU 粒子实现的火焰 + 火星 + 烟柱 + 地面光晕 + 闪烁点光源；`fireStyle`：`intensity`、`scale`、`radius`、`flameColor` / `coreColor`、`smoke` / `smokeColor` / `smokeHeight`、`glow`、`light`、`wind`、`speed`。
+- Path 新增预设 `evacuation`（疏散路线）：安全绿发光通道 + 白色边线 + 流向出口的箭头。
+
+## 0.6.5
+
+- 支持 `EXT_meshopt_compression`：Meshopt 压缩的 GLB 直接加载（three.js 自带 WASM 解码器），无需导入前解压，下载与缓存体积约为解压后的 40%。平台导入同步放行该扩展；DSL 包校验同样接受。
+- 0.6.4 发布包的 CHANGELOG 说明有误，实际实现为 IndexedDB 本地缓存（见下）。
+
+## 0.6.4
+
+- 加载提速：模型等交付对象（按内容哈希寻址、不可变）下载并校验后存入浏览器 IndexedDB，再次打开同一案例直接从本地读取，无需重新下载；换版后只下载变化的对象。http 内网地址下也可用（不依赖 HTTPS）。超过 30 天未使用的对象自动清理；浏览器不支持、隐私模式或空间不足时退回每次下载。读取缓存时同样校验 sha256，损坏的条目会被丢弃并重新下载。
+
+## 0.6.3
+
+- 场景配置包（customApi 扩展）替换网格材质后，染色 / 高亮清除时不再把材质换回模型原始材质：扩展换上的材质被视为新的共享材质。
+
 ## 0.6.2
 
 - POI 标签：`labelBgSize` 为 `[0,0]` 时宽高按文字自适应（取整，避免半像素裁切）；文字块在标签内始终垂直居中，`labelContentOffset` 含义为左右 / 上下留白。配合 `labelContentJustification: 'Center'` 即水平垂直居中。

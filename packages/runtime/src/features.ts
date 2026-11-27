@@ -43,6 +43,8 @@ export interface FeatureHost {
   /** Ready scene graph; throws the Viewer's standard lifecycle errors. */
   graph(): SceneGraph;
   peekGraph(): SceneGraph | null;
+  /** Low GPU memory profile is active. */
+  compact?(): boolean;
   occluded(point: THREE.Vector3, ref?: NodeRef): boolean;
   emit<K extends keyof ViewerEvents>(name: K, event: ViewerEvents[K]): void;
 }
@@ -66,7 +68,9 @@ export class OutlineFeature {
   private ensureComposer(): EffectComposer {
     if (this.composer) return this.composer;
     const size = this.host.renderer.getSize(new THREE.Vector2()).multiplyScalar(this.host.renderer.getPixelRatio());
-    const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+    // Low-end GPUs: plain 8-bit target without MSAA (multisampled half-float targets are poorly supported).
+    const compact = this.host.compact?.() === true;
+    const target = new THREE.WebGLRenderTarget(size.x, size.y, compact ? {} : { type: THREE.HalfFloatType, samples: 4 });
     const composer = new EffectComposer(this.host.renderer, target);
     composer.addPass(new RenderPass(this.host.world, this.host.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0, 0.4, 0.85);

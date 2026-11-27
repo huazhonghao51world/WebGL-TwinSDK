@@ -57,7 +57,7 @@ export interface AgentToolContext {
 }
 
 export declare class SceneAgent {
-  constructor(options?: { transport?: AgentTransport | null; maxRounds?: number });
+  constructor(options?: { transport?: AgentTransport | null; maxRounds?: number; persona?: string });
   readonly ctx: AgentToolContext;
   mode: AgentMode | null;
   model: string | null;
@@ -90,6 +90,8 @@ export interface CreateSceneAgentOptions {
   clientName?: string;
   /** Max LLM rounds per question (default 12). */
   maxRounds?: number;
+  /** Assistant name used in the system prompt for self-introduction (e.g. "AI小新"). */
+  persona?: string;
 }
 
 export declare function createSceneAgent(options?: CreateSceneAgentOptions): SceneAgentHandle;

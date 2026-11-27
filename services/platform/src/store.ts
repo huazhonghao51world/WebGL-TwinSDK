@@ -369,7 +369,7 @@ export class PlatformStore {
    * re-uploading identical bytes is a no-op, changed code under an existing function version is rejected.
    */
   async uploadCustomApiPackage(raw: unknown, actor: string): Promise<CustomApiPackage> {
-    const body = parseWith(z.object({ sceneId: IdSchema.nullable().default(null), manifest: z.unknown(), code: z.string().min(1).max(8 * 1024 * 1024) }).strict(), raw);
+    const body = parseWith(z.object({ sceneId: IdSchema.nullable().default(null), manifest: z.unknown(), code: z.string().min(1).max(16 * 1024 * 1024) }).strict(), raw);
     const manifest = parseWith(CustomApiPackageManifestSchema, body.manifest);
     const bytes = Buffer.from(body.code, 'utf8');
     const hash = digest(bytes);

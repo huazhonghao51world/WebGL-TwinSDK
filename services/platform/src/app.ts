@@ -17,7 +17,7 @@ import path from 'node:path';
 export function createPlatformApp(store: PlatformStore, accounts: Account[], options: { logger?: boolean; origins?: string[]; delivery?: DeliveryService; hosts?: string[]; agent?: AgentService; files?: LocalFileService; volumes?: VolumeService } = {}) {
   const app = Fastify({
     logger: options.logger ? { redact: ['req.headers.cookie', 'req.headers.authorization', 'body.password'] } : false,
-    genReqId: () => randomUUID(), bodyLimit: 12 * 1024 * 1024,
+    genReqId: () => randomUUID(), bodyLimit: 24 * 1024 * 1024,
   });
   const sessions = new SessionManager(accounts);
   const delivery = options.delivery || new DeliveryService([]);

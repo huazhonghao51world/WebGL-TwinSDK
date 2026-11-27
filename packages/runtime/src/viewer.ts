@@ -8,8 +8,13 @@ import {
 } from '@twin/contracts';
 import { EventBus } from './events.js';
 import { ExtensionHost } from './extension-host.js';
-import { instrumentViewer, printSignature } from './console.js';
+import { TwinLog, instrumentViewer, printSignature } from './console.js';
 import { loadAsset, disposeAsset, percentile, type LoadedAsset } from './assets.js';
+import { resolveGpuBudget, type GpuBudget } from './gpu-budget.js';
+import { PoiLayer } from './entity/poi-layer.js';
+
+/** Light with an optional shadow (three r18x typings moved shadow to the casting light classes). */
+type ShadowLight = THREE.Light & { shadow?: THREE.LightShadow };
 import { SceneGraph } from './graph.js';
 import { lazyMatrix, pickingRaycaster } from './picking.js';
 import {
@@ -132,6 +137,16 @@ export class TwinViewer {
   private measurePoints: Vec3[] = [];
   private measureVisual: THREE.Group | null = null;
   private contextLost = false;
+  private hiddenUntilReveal = false;
+  private revealing = false;
+  private revealPromise: Promise<void> | null = null;
+  /** Asset keys in the order their download + decode finished (for the progressive reveal). */
+  private assetArrival: string[] = [];
+  private shadowPolicyOwned = false;
+  private shadowSignature = Number.NaN;
+  private lastShadowAt = 0;
+  private shadowPending = false;
+  private readonly gpuBudget: GpuBudget;
   private mutationVersion = 0;
   private outlineFx!: OutlineFeature;
   private limitFx!: CameraLimitFeature;
@@ -154,8 +169,11 @@ export class TwinViewer {
   constructor(private readonly options: ViewerOptions) {
     if (!(options.container instanceof HTMLElement)) throw new TwinError('E_INVALID_ARGUMENT', 'A Viewer container is required');
     if (options.vtk) configureVtkLoader(options.vtk);
+    this.gpuBudget = resolveGpuBudget(options.textureMaxSize ?? 'auto');
+    const compact = this.gpuBudget.profile === 'compact';
+    if (compact) TwinLog.warn(`低显存模式：贴图最长边 ${this.gpuBudget.textureMaxSize}px，关闭抗锯齿，像素比 ≤ 1（${this.gpuBudget.reason}）`);
     try {
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({ antialias: !compact, alpha: false, powerPreference: 'high-performance' });
     } catch (error) {
       throw new TwinError('E_CAPABILITY_UNAVAILABLE', 'WebGL2 initialization failed', error instanceof Error ? error.message : String(error));
     }
@@ -163,9 +181,10 @@ export class TwinViewer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // three r182+ removed PCFSoftShadowMap (falls back to PCF with a warning); PCF matches the scene team's workbench.
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.info.autoReset = false;
-    this.renderer.setPixelRatio(parseWith(z.number().min(0.5).max(2), options.pixelRatio ?? 1));
+    this.renderer.setPixelRatio(this.budgetPixelRatio(parseWith(z.number().min(0.5).max(2), options.pixelRatio ?? 1)));
     this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none';
     this.renderer.domElement.tabIndex = 0;
     this.renderer.domElement.setAttribute('aria-label', 'Industrial three-dimensional scene');
@@ -246,6 +265,7 @@ export class TwinViewer {
     const host: FeatureHost = {
       world: this.world, camera: this.viewCamera, controls: this.controls, renderer: this.renderer, container: options.container,
       graph: () => this.ready(), peekGraph: () => (this.state === 'ready' ? this.graph : null),
+      compact: () => this.gpuBudget.profile === 'compact',
       occluded: (point, ref) => this.isOccluded(point, ref),
       emit: (name, event) => this.events.emit(name, event),
     };
@@ -257,6 +277,7 @@ export class TwinViewer {
     options.container.appendChild(this.overlayLayer);
     this.limitFx = new CameraLimitFeature(this.controls);
     this.boxFx = new BoxSelectFeature(host, () => this.overlayLayer);
+    PoiLayer.forceCpuMips = this.gpuBudget.profile === 'compact';
     this.entityFx = new EntityManager({
       world: this.world, camera: this.viewCamera, renderer: this.renderer, layer: this.overlayLayer,
       graph: () => this.ready(), peekGraph: () => (this.state === 'ready' ? this.graph : null),
@@ -299,11 +320,11 @@ export class TwinViewer {
   getState(): ViewerState { return this.state; }
   getCapabilities() {
     return {
-      version: SDK_VERSION, renderer: 'three-webgl2', coordinates: 'right-handed Y-up, metres; entity rotation XYZ radians',
+      version: SDK_VERSION, renderer: 'three-webgl2', threeRevision: THREE.REVISION, coordinates: 'right-handed Y-up, metres; entity rotation XYZ radians',
       available: ['models.glb', 'stable-node-ids', 'instances.rigid', 'camera', 'selection', 'industrial.explode',
         'animations.clip', 'clipping.plane', 'measurement.distance', 'authoring.gizmo', 'entities.wdpapi-style',
         'covering.Poi', 'covering.Window', 'covering.Range', 'covering.Path', 'covering.Parabola', 'covering.Text3D', 'covering.HeatMap',
-        'covering.HighlightArea', 'covering.Vtk', 'entity.outline', 'entity.highlight', 'camera.limits', 'camera.follow', 'camera.selfRotate', 'viewport.capture', 'picking.box',
+        'covering.HighlightArea', 'covering.Vtk', 'covering.Fire', 'entity.outline', 'entity.highlight', 'camera.limits', 'camera.follow', 'camera.selfRotate', 'viewport.capture', 'picking.box',
         'tools.pickPoint', 'tools.pickPolyline', 'environment', 'motion.keyframes', 'motion.path'],
       unavailable: ['webgl1', 'cad-conversion', 'draco', 'meshopt', 'ktx2', 'clipping.solid-cap', 'physics', 'gis'],
       limits: { maxEntities: 10000, maxTransformNodes: 100000, maxCoverings: 20000 },
@@ -311,6 +332,9 @@ export class TwinViewer {
   }
   private alive(): void {
     if (this.state === 'disposed') throw new TwinError('E_VIEWER_DISPOSED', 'Viewer has been disposed');
+  }
+  private budgetPixelRatio(ratio: number): number {
+    return this.gpuBudget.profile === 'compact' ? Math.min(ratio, 1) : ratio;
   }
   private ready(allowContextLost = false): SceneGraph {
     this.alive();
@@ -330,8 +354,18 @@ export class TwinViewer {
      * Loads a scene document. `preserveRuntime: true` swaps in a new revision of the same scene while keeping
      * business-added coverings, runtime state and the current camera pose (used by delivery auto-update).
      */
-    load: (document: SceneDocument, options?: { signal?: AbortSignal; preserveRuntime?: boolean }) =>
-      options?.preserveRuntime && this.document ? this.reloadPreservingRuntime(document, options.signal) : this.loadScene(document, options?.signal),
+    load: (document: SceneDocument, options?: { signal?: AbortSignal; preserveRuntime?: boolean; deferReveal?: boolean }) =>
+      options?.preserveRuntime && this.document
+        ? this.reloadPreservingRuntime(document, options.signal, options.deferReveal)
+        : this.loadScene(document, options?.signal, options?.deferReveal),
+    /**
+     * Shows a scene loaded with `deferReveal: true`. Compiles every material with the final lights first
+     * (KHR_parallel_shader_compile when available, off the render loop), so the first visible frame does not
+     * compile hundreds of shader programs at once — weak / domestic GPUs time out on that frame.
+     */
+    reveal: (): Promise<void> => this.revealScene(),
+    /** False only while a scene loaded with `deferReveal` is waiting for `reveal()` (or still being revealed). */
+    isRevealed: (): boolean => !this.hiddenUntilReveal && !this.revealing,
     registerAsset: async (reference: AssetRef): Promise<void> => {
       this.ready();
       const ref = parseWith(AssetRefSchema, reference);
@@ -453,11 +487,11 @@ export class TwinViewer {
     /** wdpapi Scene.Covering: covering-only queries and clears. */
     covering: {
       get: (type?: CoveringType) => { this.ready(true); return this.entityFx.coveringsOf(type); },
-      clear: () => this.entityFx.clearByTypes(['Poi', 'Window', 'Range', 'Path', 'Parabola', 'Text3D', 'HeatMap', 'HighlightArea', 'Vtk']),
+      clear: () => this.entityFx.clearByTypes(['Poi', 'Window', 'Range', 'Path', 'Parabola', 'Text3D', 'HeatMap', 'HighlightArea', 'Vtk', 'Fire']),
       clearByTypes: (types: CoveringType[]) => this.entityFx.clearByTypes(types),
     },
   };
-  private async loadScene(raw: SceneDocument, signal?: AbortSignal): Promise<void> {
+  private async loadScene(raw: SceneDocument, signal?: AbortSignal, deferReveal = false): Promise<void> {
     this.alive();
     const document = parseScene(raw);
     if (signal?.aborted) throw abortError();
@@ -476,12 +510,20 @@ export class TwinViewer {
     let candidate: SceneGraph | null = null;
     let installed = false;
     try {
-      for (let index = 0; index < document.assets.length; index++) {
-        const ref = document.assets[index];
-        this.events.emit('scene.progress', { completed: index, total: document.assets.length, stage: 'download' });
-        loaded.set(`${ref.assetId}@${ref.assetRevision}`, await loadAsset(ref, this.options.assets, controller.signal));
-        this.events.emit('scene.progress', { completed: index + 1, total: document.assets.length, stage: 'decode' });
-      }
+      // All assets download and decode in parallel (like the scene team's workbench); texture decodes share one
+      // bounded queue. The completion order is kept: a progressive reveal shows entities in that order.
+      let completed = 0;
+      const total = document.assets.length;
+      this.events.emit('scene.progress', { completed: 0, total, stage: 'download' });
+      const arrival: string[] = [];
+      await Promise.all(document.assets.map(async ref => {
+        const key = `${ref.assetId}@${ref.assetRevision}`;
+        const asset = await loadAsset(ref, this.options.assets, controller.signal, this.gpuBudget.textureMaxSize);
+        loaded.set(key, asset);
+        arrival.push(key);
+        this.events.emit('scene.progress', { completed: ++completed, total, stage: 'decode' });
+      }));
+      this.assetArrival = arrival;
       if (controller.signal.aborted || generation !== this.loadGeneration) throw abortError();
       const metadata = new Map<string, AssetMetadata>();
       const nodeCounts = new Map<string, number>();
@@ -494,7 +536,7 @@ export class TwinViewer {
       validateSceneAssets(document, metadata);
       const nodeCount = document.entities.reduce((sum, entity) => sum + (entity.assetRef ? nodeCounts.get(`${entity.assetRef.assetId}@${entity.assetRef.assetRevision}`) || 0 : 1), 0);
       if (nodeCount > 100000) throw new TwinError('E_QUEUE_LIMIT', 'Scene exceeds the P0 transform-node budget');
-      candidate = new SceneGraph(document, loaded);
+      candidate = new SceneGraph(document, loaded, { autoInstancing: this.options.autoInstancing });
       if (controller.signal.aborted || generation !== this.loadGeneration) throw abortError();
       this.graph = candidate;
       candidate = null;
@@ -502,6 +544,8 @@ export class TwinViewer {
       installed = true;
       this.document = document;
       this.world.add(this.graph.root);
+      this.graph.root.visible = !deferReveal;
+      this.hiddenUntilReveal = deferReveal;
       this.world.background = new THREE.Color(document.environment.background);
       for (const helper of this.helpers) helper.visible = document.environment.ground;
       this.renderer.shadowMap.enabled = document.entities.length < 100;
@@ -1196,7 +1240,7 @@ export class TwinViewer {
   };
 
   readonly viewport = {
-    setPixelRatio: (ratio: number) => { this.alive(); this.renderer.setPixelRatio(parseWith(z.number().min(0.5).max(2), ratio)); this.resize(); },
+    setPixelRatio: (ratio: number) => { this.alive(); this.renderer.setPixelRatio(this.budgetPixelRatio(parseWith(z.number().min(0.5).max(2), ratio))); this.resize(); },
     getPixelRatio: () => this.renderer.getPixelRatio(),
     capture: async (options: { type?: 'image/png' | 'image/jpeg' | 'image/webp'; quality?: number; scale?: number } = {}): Promise<Blob> => {
       this.ready();
@@ -1227,9 +1271,83 @@ export class TwinViewer {
     if (!this.lastCameraMatrix.equals(this.viewCamera.matrixWorld)) { this.lastCameraMatrix.copy(this.viewCamera.matrixWorld); this.cameraMovedAt = performance.now(); }
     this.graph?.prepareRender();
     this.entityFx.prepareRender(this.viewCamera);
+    this.updateShadowPolicy();
     if (this.extensions.render(deltaSeconds)) return;
     if (this.outlineFx.active) this.outlineFx.render(deltaSeconds);
     else this.renderer.render(this.world, this.viewCamera);
+  }
+  /**
+   * Static shadows (like the scene team's workbench): shadow maps are redrawn only when a shadow-casting light or
+   * anything in the model graph changed, instead of every frame. Code that sets `shadowMap.autoUpdate = false`
+   * itself (and drives `needsUpdate`) keeps full control.
+   */
+  private updateShadowPolicy(): void {
+    const shadowMap = this.renderer.shadowMap;
+    const graphDirty = this.graph?.consumeShadowDirty() ?? false;
+    if (!shadowMap.enabled) return;
+    if (shadowMap.autoUpdate) {
+      if (this.shadowPolicyOwned) return;
+      // First frame (or after external code re-enabled it): take over.
+      this.shadowPolicyOwned = true;
+      shadowMap.autoUpdate = false;
+      shadowMap.needsUpdate = true;
+      return;
+    }
+    if (!this.shadowPolicyOwned) return;
+    const compact = this.gpuBudget.profile === 'compact';
+    if (compact) this.capShadowMaps();
+    let signature = 0;
+    this.world.traverseVisible(object => {
+      const light = object as ShadowLight;
+      if (!light.isLight || !light.castShadow || !light.shadow) return;
+      const e = light.matrixWorld.elements;
+      const target = (light as THREE.DirectionalLight).target?.matrixWorld.elements;
+      const camera = light.shadow.camera as THREE.OrthographicCamera;
+      signature = signature * 31 + e[12] * 7 + e[13] * 11 + e[14] * 13 + light.intensity + light.shadow.mapSize.x
+        + (target ? target[12] * 17 + target[13] * 19 + target[14] * 23 : 0)
+        + (camera.left ?? 0) + (camera.right ?? 0) * 3 + (camera.top ?? 0) * 5 + camera.near * 29 + camera.far * 37 + light.id;
+      signature %= 1e12;
+    });
+    const animating = this.playback.state.playing || !!this.cuts;
+    const now = performance.now();
+    // Moving casters (always-on production line) would otherwise redraw every shadow map every frame.
+    // Low-end GPUs redraw them at most every 2 s (one pass per light over the whole scene stalls the driver).
+    const interval = compact ? 2000 : 200;
+    const due = now - this.lastShadowAt >= interval;
+    if (signature !== this.shadowSignature || (graphDirty && (!animating || due)) || (animating && due)) {
+      shadowMap.needsUpdate = true;
+      this.lastShadowAt = now;
+    } else if (graphDirty) this.shadowPending = true;
+    if (this.shadowPending && !animating) { shadowMap.needsUpdate = true; this.shadowPending = false; this.lastShadowAt = now; }
+    this.shadowSignature = signature;
+  }
+  /**
+   * Low-end GPUs: shadow maps at most 1024² (directional) / 256² (spot), and only the strongest directional
+   * light plus at most two spot lights cast shadows. Pages / scene packages may raise sizes (e.g. 4096²) or add
+   * many casting lights later; this runs every frame so it also catches those.
+   */
+  private capShadowMaps(): void {
+    const directional: ShadowLight[] = [];
+    const spots: ShadowLight[] = [];
+    this.world.traverseVisible(object => {
+      const light = object as ShadowLight;
+      if (!light.isLight || !light.castShadow || !light.shadow) return;
+      const limit = (light as THREE.SpotLight).isSpotLight || (light as THREE.PointLight).isPointLight ? 256 : 1024;
+      const size = light.shadow.mapSize;
+      if (size.x > limit || size.y > limit) {
+        size.set(Math.min(size.x, limit), Math.min(size.y, limit));
+        if (light.shadow.map) { light.shadow.map.dispose(); light.shadow.map = null; }
+        this.renderer.shadowMap.needsUpdate = true;
+      }
+      ((light as THREE.DirectionalLight).isDirectionalLight ? directional : spots).push(light);
+    });
+    directional.sort((a, b) => b.intensity - a.intensity);
+    spots.sort((a, b) => b.intensity - a.intensity);
+    for (const light of [...directional.slice(1), ...spots.slice(2)]) {
+      light.castShadow = false;
+      const shadow = light.shadow;
+      if (shadow?.map) { shadow.map.dispose(); shadow.map = null; }
+    }
   }
   private isOccluded(point: THREE.Vector3, ref?: NodeRef): boolean {
     if (!this.graph) return false;
@@ -1344,12 +1462,61 @@ export class TwinViewer {
     const position = hit.point.toArray() as Vec3;
     return { event: { eid: model.eid!, type: 'Static', entity: model, position, ...(hit.ref.nodeKey ? { nodeKey: hit.ref.nodeKey } : {}) }, position, model: hit.ref };
   }
-  private async reloadPreservingRuntime(document: SceneDocument, signal?: AbortSignal): Promise<void> {
+  private async reloadPreservingRuntime(document: SceneDocument, signal?: AbortSignal, deferReveal = false): Promise<void> {
     const pose = this.camera.getPose();
     this.preserveCoverings = true;
-    try { await this.loadScene(document, signal); }
+    try { await this.loadScene(document, signal, deferReveal); }
     finally { this.preserveCoverings = false; }
     this.setPose(pose);
+  }
+  private revealScene(): Promise<void> {
+    // Concurrent callers (page + fallback timer) share one reveal.
+    if (!this.revealPromise) {
+      this.revealing = true;
+      this.revealPromise = this.revealSceneOnce().finally(() => { this.revealing = false; this.revealPromise = null; });
+    }
+    return this.revealPromise;
+  }
+  private async revealSceneOnce(): Promise<void> {
+    const graph = this.ready();
+    if (!this.hiddenUntilReveal) return;
+    const generation = this.loadGeneration;
+    const started = performance.now();
+    const stale = () => generation !== this.loadGeneration || this.graph !== graph || this.state === 'disposed';
+    // Shadow-casting light count is part of every lit shader: settle it before compiling.
+    if (this.gpuBudget.profile === 'compact') this.capShadowMaps();
+    // Progressive reveal (like the scene team's workbench): one entity at a time, so each step only compiles that
+    // entity's shaders and uploads its buffers / textures. Showing everything in one frame is what times out weak GPUs.
+    const groups = graph.revealGroups(this.assetArrival);
+    for (const group of groups) for (const object of group.objects) object.visible = false;
+    graph.root.visible = true;
+    this.hiddenUntilReveal = false;
+    for (const group of groups) {
+      if (stale()) return;
+      TwinLog.info(`显示实体 ${group.entityId}`);
+      this.events.emit('scene.progress', { completed: groups.indexOf(group), total: groups.length, stage: 'reveal' });
+      // compile() only walks visible objects: show this group alone for the synchronous compile call.
+      const shown = groups.filter(other => other !== group).flatMap(other => other.objects.filter(object => object.visible));
+      for (const object of shown) object.visible = false;
+      for (const object of group.objects) object.visible = true;
+      let compiling: Promise<unknown> = Promise.resolve();
+      try { compiling = this.renderer.compileAsync(this.world, this.viewCamera); }
+      catch (error) { TwinLog.warn('着色器预编译失败，直接显示', error); }
+      for (const object of group.objects) object.visible = false;
+      for (const object of shown) object.visible = true;
+      await compiling.catch(() => undefined);
+      if (stale()) return;
+      for (const object of group.objects) object.visible = true;
+      this.renderer.shadowMap.needsUpdate = true;
+      // Two rendered frames: the first draws (uploads) the entity, the second lets the driver settle.
+      await this.whenFrameRendered().catch(() => undefined);
+      await this.whenFrameRendered().catch(() => undefined);
+    }
+    this.renderer.shadowMap.needsUpdate = true;
+    this.events.emit('scene.progress', { completed: groups.length, total: groups.length, stage: 'reveal' });
+    TwinLog.info(`场景逐个实体显示完成（${groups.length} 个），用时 ${Math.round(performance.now() - started)} ms`);
+    await this.whenFrameRendered();
+    if (!stale()) this.events.emit('scene.revealed', { sceneId: this.document!.sceneId, instanceId: this.instanceId });
   }
   private applyEntityOutlines(groups: Array<{ id: string; entityIds: string[]; color: string; occluded: boolean }>): void {
     for (const existing of this.outlineFx.list()) if (existing.id.startsWith('entity-outline-')) this.outlineFx.remove(existing.id);
@@ -1368,6 +1535,8 @@ export class TwinViewer {
     this.cancelTransition();
     this.rejectFrames(new TwinError('E_CONTEXT_LOST', 'WebGL context is lost'));
     this.events.emit('viewer.contextLost', { viewerId: this.viewerId });
+    // No automatic downgrade (profile follows the URL only): report it, the page decides whether to reload with ?gpu=compact.
+    if (this.gpuBudget.profile !== 'compact') TwinLog.warn('WebGL 上下文丢失（显存不足或驱动重置）。可在地址中加 ?gpu=compact 使用低显存模式');
   };
   private onContextRestored = () => {
     if (this.state === 'disposed') return;
@@ -1467,6 +1636,7 @@ export class TwinViewer {
       return {
         viewerId: this.viewerId, state: this.state, sceneRevision: this.document?.sceneRevision || null,
         width: size.x, height: size.y, pixelRatio: this.renderer.getPixelRatio(),
+        gpuProfile: this.gpuBudget.profile, textureMaxSize: Number.isFinite(this.gpuBudget.textureMaxSize) ? this.gpuBudget.textureMaxSize : null,
         averageFps: mean ? 1000 / mean : 0, p95FrameMs: percentile(this.frameTimes, 0.95),
         frames: this.totalFrames,
         drawCalls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles,
@@ -1524,7 +1694,7 @@ export class TwinViewer {
         for (const material of Array.isArray(helper.material) ? helper.material : [helper.material]) material.dispose();
       }
     }
-    this.world.traverse(object => { if (object instanceof THREE.Light && object.shadow) object.shadow.dispose(); });
+    this.world.traverse(object => { const light = object as ShadowLight; if (light.isLight && light.shadow) light.shadow.dispose(); });
     this.world.clear();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

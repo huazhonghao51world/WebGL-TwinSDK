@@ -13,6 +13,64 @@ const CustomApisSchema = z.object({ sceneId: IdSchema, revision: IdSchema, bindi
 export type DeliveredScene = z.infer<typeof StatusSchema>;
 
 /**
+ * 交付对象本地缓存（IndexedDB，http 内网地址下也可用）。对象按内容哈希寻址、不可变；
+ * 浏览器 HTTP 缓存对单条大小有限制，上百 MB 的模型存不进去，所以自行缓存。超过 30 天未用的对象自动清理。
+ * 浏览器不支持、隐私模式或空间不足时静默退回每次下载。
+ */
+const OBJECT_DB = 'twin-objects';
+const OBJECT_STORE = 'objects';
+const OBJECT_TTL_MS = 30 * 24 * 3600 * 1000;
+type CachedObject = { hash: string; bytes: ArrayBuffer; usedAt: number };
+let objectDb: Promise<IDBDatabase | null> | null = null;
+function idb<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+}
+function openObjectDb(): Promise<IDBDatabase | null> {
+  if (!objectDb) {
+    objectDb = new Promise<IDBDatabase | null>(resolve => {
+      if (typeof indexedDB === 'undefined') { resolve(null); return; }
+      const request = indexedDB.open(OBJECT_DB, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(OBJECT_STORE, { keyPath: 'hash' });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+      request.onblocked = () => resolve(null);
+    }).then(async db => {
+      if (db) {
+        const store = db.transaction(OBJECT_STORE, 'readwrite').objectStore(OBJECT_STORE);
+        const now = Date.now();
+        const stale = (await idb(store.getAll() as IDBRequest<CachedObject[]>).catch(() => [] as CachedObject[]))
+          .filter(item => now - item.usedAt > OBJECT_TTL_MS);
+        stale.forEach(item => store.delete(item.hash));
+      }
+      return db;
+    }).catch(() => null);
+  }
+  return objectDb;
+}
+const objectCache = {
+  async get(hash: string): Promise<ArrayBuffer | null> {
+    const db = await openObjectDb();
+    if (!db) return null;
+    try {
+      const store = db.transaction(OBJECT_STORE, 'readwrite').objectStore(OBJECT_STORE);
+      const item = await idb(store.get(hash) as IDBRequest<CachedObject | undefined>);
+      if (!item) return null;
+      store.put({ ...item, usedAt: Date.now() });
+      return item.bytes;
+    } catch { return null; }
+  },
+  async put(hash: string, bytes: ArrayBuffer): Promise<void> {
+    const db = await openObjectDb();
+    if (!db) return;
+    try { await idb(db.transaction(OBJECT_STORE, 'readwrite').objectStore(OBJECT_STORE).put({ hash, bytes, usedAt: Date.now() })); } catch { /* quota exceeded etc. */ }
+  },
+  async delete(hash: string): Promise<void> {
+    const db = await openObjectDb();
+    if (db) try { await idb(db.transaction(OBJECT_STORE, 'readwrite').objectStore(OBJECT_STORE).delete(hash)); } catch { /* ignore */ }
+  },
+};
+
+/**
  * Read-only platform access by delivery code. Exchanges the code for a short-lived bearer token
  * and refreshes it transparently; no cookies are used, so it works cross-origin.
  */
@@ -40,7 +98,7 @@ export class DeliveryClient {
   private async send(path: string, init: RequestInit = {}): Promise<Response> {
     let response: Response;
     try {
-      response = await fetch(`${this.baseUrl}${path}`, { ...init, mode: 'cors', credentials: 'omit', cache: 'no-store' });
+      response = await fetch(`${this.baseUrl}${path}`, { mode: 'cors', credentials: 'omit', cache: 'no-store', ...init });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') throw new TwinError('E_OPERATION_CANCELLED', 'Request cancelled');
       throw new TwinError('E_STORAGE', `Cannot reach the twin platform at ${this.baseUrl}`, error instanceof Error ? error.message : String(error));
@@ -87,8 +145,18 @@ export class DeliveryClient {
   /** Hash-verified object of the delivered release (model, metadata or customApi package). */
   object(hash: string, signal?: AbortSignal): Promise<ArrayBuffer> { return this.content(hash, signal ?? new AbortController().signal); }
   private async content(hash: string, signal: AbortSignal): Promise<ArrayBuffer> {
+    const cached = await objectCache.get(hash);
+    if (cached) {
+      // Entries were hash-checked when stored. Plain-http LAN pages have no WebCrypto and the JS fallback costs
+      // seconds per 100 MB, so re-verify cache hits only when the native digest is available.
+      if (!globalThis.crypto?.subtle && cached.byteLength > 0) return cached;
+      if (await sha256Hex(cached) === hash) return cached;
+      await objectCache.delete(hash);
+    }
+    signal.throwIfAborted?.();
     const bytes = await (await this.authorized(`/objects/${hash}`, signal)).arrayBuffer();
     if (await sha256Hex(bytes) !== hash) throw new TwinError('E_ASSET_LOAD_FAILED', 'Downloaded asset failed its content hash check');
+    void objectCache.put(hash, bytes.slice(0));
     return bytes;
   }
   readonly assets: AssetProvider = {
@@ -118,6 +186,18 @@ export interface TwinAppOptions {
   /** Follow newly published revisions automatically (default: true, checked every 30 s while the page is visible). */
   autoUpdate?: boolean | { intervalMs?: number };
   pixelRatio?: number;
+  /** See ViewerOptions.textureMaxSize (default 'auto': 1024, or 512 with URL ?gpu=compact). */
+  textureMaxSize?: 'auto' | 256 | 512 | 1024 | 2048 | 4096 | 'original';
+  /** Deprecated, no effect (see ViewerOptions.reloadOnContextLoss). */
+  reloadOnContextLoss?: boolean;
+  /**
+   * Keep the delivered models hidden after loading (and after auto-updates) until `viewer.scene.reveal()` is called,
+   * so case-specific lights / materials (scene profile packages) are applied before the first visible frame and
+   * every shader compiles once, in parallel. Default false.
+   */
+  deferReveal?: boolean;
+  /** See ViewerOptions.autoInstancing (default true). */
+  autoInstancing?: boolean;
   signal?: AbortSignal;
   onProgress?: (progress: TwinAppProgress) => void;
 }
@@ -147,6 +227,10 @@ const OptionsSchema = z.object({
   deliveryCode: z.string().trim().min(1).max(64),
   autoUpdate: z.union([z.boolean(), z.object({ intervalMs: z.number().int().min(5000).max(3600000).optional() }).strict()]).default(true),
   pixelRatio: z.number().min(0.5).max(2).optional(),
+  textureMaxSize: z.union([z.enum(['auto', 'original']), z.literal(256), z.literal(512), z.literal(1024), z.literal(2048), z.literal(4096)]).optional(),
+  reloadOnContextLoss: z.boolean().optional(),
+  deferReveal: z.boolean().optional(),
+  autoInstancing: z.boolean().optional(),
   signal: z.custom<AbortSignal>(value => value === undefined || value instanceof AbortSignal).optional(),
   onProgress: z.function().optional(),
 }).strict();
@@ -166,19 +250,26 @@ export async function createTwinApp(input: TwinAppOptions): Promise<TwinApp> {
   const release = await client.release(options.signal);
   TwinLog.info(`交付码校验通过：「${release.name}」 版本 ${release.revision}`);
   progress('auth', 10);
-  const viewer = createTwinViewer({ container: options.container, assets: client.assets, pixelRatio: options.pixelRatio });
+  const viewer = createTwinViewer({
+    container: options.container, assets: client.assets, pixelRatio: options.pixelRatio,
+    textureMaxSize: options.textureMaxSize, reloadOnContextLoss: options.reloadOnContextLoss, autoInstancing: options.autoInstancing,
+  });
   const offProgress = viewer.events.on('scene.progress', event => {
-    progress(event.stage, 10 + (event.total ? (event.completed / event.total) * 85 : 85));
+    const share = event.total ? event.completed / event.total : 1;
+    // auth 0–10 · download / decode 10–80 · reveal (deferReveal: lights + per-entity shader compile) 80–100
+    if (event.stage === 'reveal') progress('ready', 80 + share * 20);
+    else progress(event.stage, 10 + share * (options.deferReveal ? 70 : 85));
   });
   let customApi: CustomApiSet;
   try {
-    await viewer.scene.load(release.document, { signal: options.signal });
+    await viewer.scene.load(release.document, { signal: options.signal, deferReveal: options.deferReveal });
     customApi = await prepareCustomApi(viewer, (await client.customApis(options.signal)).definitions, (hash, signal) => client.object(hash, signal ?? options.signal));
   } catch (error) {
     viewer.dispose();
     throw error;
   } finally { offProgress(); }
-  progress('ready', 100);
+  // deferReveal: the page applies its scene profile and calls viewer.scene.reveal(); it reports the remaining 80–100.
+  progress('ready', options.deferReveal ? 80 : 100);
   TwinLog.info(`场景渲染完成：「${release.name}」`, { 场景: release.sceneId, 版本: release.revision, 自动更新: options.autoUpdate !== false });
 
   const events = new EventBus<TwinAppEvents>();
@@ -194,7 +285,7 @@ export async function createTwinApp(input: TwinAppOptions): Promise<TwinApp> {
     if (disposed) return false;
     const functions = await client.customApis();
     if (disposed) return false;
-    await viewer.scene.load(next.document, { preserveRuntime: true });
+    await viewer.scene.load(next.document, { preserveRuntime: true, deferReveal: options.deferReveal });
     customApi = await prepareCustomApi(viewer, functions.definitions, (hash, signal) => client.object(hash, signal));
     const previousRevision = scene.revision;
     scene = { sceneId: next.sceneId, name: next.name, revision: next.revision };

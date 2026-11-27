@@ -1,5 +1,8 @@
 import { type AssetMetadata, type AssetImportOptions, type AssetReport, MAX_ASSET_BYTES, MAX_ASSET_MIB, parseMetadata, TwinError, z } from '@twin/contracts';
 import validator from 'gltf-validator';
+import { MeshoptDecoder } from 'meshoptimizer';
+
+const MESHOPT = 'EXT_meshopt_compression';
 
 export const PIPELINE_VERSION = 'p1-model-import-1';
 export { MAX_ASSET_BYTES };
@@ -17,7 +20,8 @@ const GltfSchema = z.object({
     }).passthrough()).max(1000),
   }).passthrough()).max(20000).default([]),
   materials: z.array(z.unknown()).max(10000).default([]),
-  buffers: z.array(z.object({ byteLength: Index, uri: z.string().optional() }).passthrough()).max(1).default([]),
+  // EXT_meshopt_compression 的回退 buffer 不含数据（extensions.EXT_meshopt_compression.fallback），因此允许 2 个。
+  buffers: z.array(z.object({ byteLength: Index, uri: z.string().optional() }).passthrough()).max(2).default([]),
   bufferViews: z.array(z.object({
     buffer: Index, byteOffset: Index.default(0), byteLength: Index, byteStride: Index.optional(),
   }).passthrough()).default([]),
@@ -38,7 +42,7 @@ const GltfSchema = z.object({
 const supported = new Set([
   'KHR_materials_unlit', 'KHR_materials_clearcoat', 'KHR_materials_transmission', 'KHR_materials_ior',
   'KHR_materials_specular', 'KHR_materials_sheen', 'KHR_materials_volume', 'KHR_materials_emissive_strength',
-  'KHR_materials_iridescence', 'KHR_materials_anisotropy', 'KHR_texture_transform', 'KHR_mesh_quantization',
+  'KHR_materials_iridescence', 'KHR_materials_anisotropy', 'KHR_texture_transform', 'KHR_mesh_quantization', MESHOPT,
   'EXT_texture_webp', 'EXT_texture_avif',
 ]);
 function invalid(message: string): never { throw new TwinError('E_UNSUPPORTED_ASSET', message); }
@@ -96,11 +100,45 @@ export async function inspectGlb(bytes: Uint8Array, input: AssetMetadata | Asset
   if (gltf.buffers.some(buffer => buffer.uri) || gltf.images.some(image => image.uri)) {
     invalid('External and data-URI resources are not accepted; embed buffers and images in GLB bufferViews');
   }
-  if (gltf.buffers.length && gltf.buffers[0].byteLength > binary.byteLength) invalid('Missing binary data');
+  // GLB 的 BIN 块只对应 buffer 0；其余 buffer 只能是 meshopt 回退 buffer（无数据，仅被压缩 bufferView 引用）。
+  const fallbacks = new Set<number>();
+  gltf.buffers.forEach((buffer, index) => {
+    const ext = (buffer as { extensions?: Record<string, { fallback?: boolean }> }).extensions?.[MESHOPT];
+    if (index > 0 && !ext?.fallback) invalid('Only one GLB binary buffer is accepted (plus EXT_meshopt_compression fallback buffers)');
+    if (ext?.fallback) fallbacks.add(index);
+  });
+  if (gltf.buffers.length && !fallbacks.has(0) && gltf.buffers[0].byteLength > binary.byteLength) invalid('Missing binary data');
+  type Compressed = { buffer: number; byteOffset?: number; byteLength: number; byteStride: number; count: number; mode: string; filter?: string };
+  const compressedOf = (view: (typeof gltf.bufferViews)[number]) => (view as { extensions?: Record<string, Compressed> }).extensions?.[MESHOPT];
   for (const view of gltf.bufferViews) {
+    const compressed = compressedOf(view);
+    if (fallbacks.has(view.buffer) && !compressed) invalid('BufferView reads a meshopt fallback buffer without decompression');
+    if (compressed) {
+      if (fallbacks.has(compressed.buffer)) invalid('Compressed data must reside in the GLB binary buffer');
+      if ((compressed.byteOffset ?? 0) + compressed.byteLength > binary.byteLength) invalid('Compressed bufferView exceeds buffer bounds');
+      if (view.byteLength !== compressed.count * compressed.byteStride) invalid('Compressed bufferView size mismatch');
+      continue;
+    }
     const buffer = at(gltf.buffers, view.buffer, 'buffer');
     if (view.byteOffset + view.byteLength > buffer.byteLength) invalid('BufferView exceeds buffer bounds');
   }
+  if (gltf.bufferViews.some(view => compressedOf(view))) await MeshoptDecoder.ready;
+  /** bufferView 的字节（meshopt 压缩视图在此解码，仅用于检查；存储与下发仍为原件）。 */
+  const decoded = new Map<number, Uint8Array>();
+  const viewBytes = (index: number): Uint8Array => {
+    const view = at(gltf.bufferViews, index, 'bufferView');
+    const compressed = compressedOf(view);
+    if (!compressed) return binary.subarray(view.byteOffset, view.byteOffset + view.byteLength);
+    let bytes = decoded.get(index);
+    if (!bytes) {
+      bytes = new Uint8Array(compressed.count * compressed.byteStride);
+      const offset = compressed.byteOffset ?? 0;
+      try { MeshoptDecoder.decodeGltfBuffer(bytes, compressed.count, compressed.byteStride, binary.subarray(offset, offset + compressed.byteLength), compressed.mode, compressed.filter); }
+      catch { invalid('EXT_meshopt_compression data cannot be decoded'); }
+      decoded.set(index, bytes);
+    }
+    return bytes;
+  };
   const componentBytes: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
   const sizes = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
   for (const accessor of gltf.accessors) {
@@ -189,10 +227,11 @@ export async function inspectGlb(bytes: Uint8Array, input: AssetMetadata | Asset
       at(gltf.accessors, sampler.output, 'animation output');
       if (accessor.type !== 'SCALAR' || accessor.componentType !== 5126 || accessor.bufferView === undefined) invalid('Invalid animation time accessor');
       const view = at(gltf.bufferViews, accessor.bufferView, 'animation bufferView');
-      const times = new DataView(binary.buffer, binary.byteOffset, binary.byteLength);
+      const source = viewBytes(accessor.bufferView);
+      const times = new DataView(source.buffer, source.byteOffset, source.byteLength);
       let previous = -Infinity;
       for (let sample = 0; sample < accessor.count; sample++) {
-        const time = times.getFloat32(view.byteOffset + accessor.byteOffset + sample * (view.byteStride ?? 4), true);
+        const time = times.getFloat32(accessor.byteOffset + sample * (view.byteStride ?? 4), true);
         if (!Number.isFinite(time) || time < 0 || time <= previous) invalid('Animation times must be finite, nonnegative and strictly increasing');
         previous = time;
         duration = Math.max(duration, time * 1000);

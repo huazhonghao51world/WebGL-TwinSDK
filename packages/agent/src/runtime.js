@@ -27,13 +27,15 @@ export function uuid() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-function systemPrompt(ctx) {
+function systemPrompt(ctx, persona) {
   const summary = getSceneSummary();
   const selection = ctx.lastIds.slice(0, 20).map((id) => (getModel(id) || {}).name || id);
   const objects = describeObjects(ctx);
   const custom = customToolDefinitions();
   return [
-    "你是数字孪生大屏的场景助手，只能通过调用工具操作三维场景，然后用简洁中文回复结果。",
+    persona
+      ? `你是${persona}，数字孪生大屏的场景助手。用户问你是谁或让你自我介绍时，以“${persona}”自称。你只能通过调用工具操作三维场景，然后用简洁中文回复结果。`
+      : "你是数字孪生大屏的场景助手，只能通过调用工具操作三维场景，然后用简洁中文回复结果。",
     "通用规则：",
     "1. 设备参数（entities/entity/from/to 等）可直接填设备 id、业务编号或名称；涉及条件筛选（颜色/类别/范围）时先用 query_entities。省略 entities 时工具作用于上一次查询结果（用户说\"它们/这些/刚才的\"时即如此）。",
     "2. \"查看/找/定位/标注某类设备\"：直接调用 locate_entities 一步完成（清除旧标注、检索、打点、描边、聚焦）。只有用户明确要求\"高亮成某色\"时才用 highlight（会覆盖设备原有颜色）。",
@@ -101,10 +103,12 @@ export class SceneAgent {
    * @param {object} options
    * @param {object|null} [options.transport] 平台网关（createPlatformTransport）；null 时只用本地规则且不上报
    * @param {number} [options.maxRounds]
+   * @param {string} [options.persona] 助手名称（如“AI小新”），写入 system prompt 用于自称与自我介绍
    */
-  constructor({ transport = null, maxRounds = DEFAULT_MAX_ROUNDS } = {}) {
+  constructor({ transport = null, maxRounds = DEFAULT_MAX_ROUNDS, persona = "" } = {}) {
     this.transport = transport;
     this.maxRounds = maxRounds;
+    this.persona = String(persona || "").trim();
     this.ctx = createToolContext();
     this.history = [];
     this.mode = null; // "llm" | "local"
@@ -227,7 +231,7 @@ export class SceneAgent {
   }
 
   async askLLM(text, turnId, track, signal) {
-    const messages = [{ role: "system", content: systemPrompt(this.ctx) }, ...this.history, { role: "user", content: text }];
+    const messages = [{ role: "system", content: systemPrompt(this.ctx, this.persona) }, ...this.history, { role: "user", content: text }];
     const steps = [];
     const tools = getOpenAITools();
     for (let round = 0; round < this.maxRounds; round++) {

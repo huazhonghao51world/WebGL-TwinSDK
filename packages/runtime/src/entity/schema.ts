@@ -19,7 +19,7 @@ const PositivePair = z.tuple([z.number().finite().positive(), z.number().finite(
 export const RotatorSchema = z.object({ pitch: z.number().finite().default(0), yaw: z.number().finite().default(0), roll: z.number().finite().default(0) }).strict();
 export type Rotator = z.infer<typeof RotatorSchema>;
 
-export const COVERING_TYPES = ['Poi', 'Window', 'Range', 'Path', 'Parabola', 'Text3D', 'HeatMap', 'HighlightArea', 'Vtk'] as const;
+export const COVERING_TYPES = ['Poi', 'Window', 'Range', 'Path', 'Parabola', 'Text3D', 'HeatMap', 'HighlightArea', 'Vtk', 'Fire'] as const;
 export const ENTITY_TYPES = ['Static', ...COVERING_TYPES] as const;
 export type CoveringType = typeof COVERING_TYPES[number];
 export type EntityType = typeof ENTITY_TYPES[number];
@@ -125,6 +125,10 @@ export const PATH_PRESETS = {
   agv_lane: { type: 'dashed_line', width: 2, opacity: 1, color: 'ffd23fff', passColor: '19c3ffff', speedupFactor: 0.5 },
   inspection_route: { type: 'dashed_dot', width: 0.6, opacity: 1, color: '33d17aff', passColor: 'ffffffff', speedupFactor: 0.8 },
   emergency_exit: { type: 'arrow', width: 1.2, opacity: 1, color: '33d17aff', passColor: 'ffffffff', speedupFactor: 1.6 },
+  /** Evacuation route: green running chevrons on a glowing lane with white edge lines (GB 13495 safety green). */
+  evacuation: { type: 'arrow', width: 1.6, opacity: 1, color: '20e070ff', passColor: 'ffffffff', speedupFactor: 1.2 },
+  /** Minimal flowing light: translucent lane, thin bright core and soft comets moving toward the end point. */
+  flow_light: { type: 'flash', width: 1.2, opacity: 0.9, color: '35f0b0ff', passColor: 'ffffffff', speedupFactor: 1 },
   steam_pipe: { type: 'round_pipe', width: 0.6, opacity: 1, color: 'c8d2dcff', passColor: 'ff8a2aff', speedupFactor: 1 },
   water_pipe: { type: 'pipe1', width: 0.5, opacity: 1, color: '2f8cffff', passColor: '9fe6ffff', speedupFactor: 0.8 },
   gas_pipe: { type: 'pipe2', width: 0.4, opacity: 1, color: 'ffd23fff', passColor: 'ff8a2aff', speedupFactor: 0.8 },
@@ -194,6 +198,31 @@ export const TransformFields = {
   rotator: RotatorSchema.default({}),
   scale3d: z.tuple([z.number().finite().positive(), z.number().finite().positive(), z.number().finite().positive()]).default([1, 1, 1]),
 };
+
+/*
+ * Fire: particle fire effect (flame + embers + smoke column + ground glow + flickering light), GPU-animated.
+ * `location` is the base of the fire; sizes are metres.
+ */
+export const FireStyleSchema = z.object({
+  /** small ≈ 1 m, medium ≈ 2.5 m, large ≈ 5 m flame height; `scale` multiplies on top. */
+  intensity: z.enum(['small', 'medium', 'large']).default('medium'),
+  scale: z.number().finite().positive().max(20).default(1),
+  /** Base radius of the burning area (m). */
+  radius: z.number().finite().positive().max(50).default(1.2),
+  flameColor: HexaSchema.default('ff7a1aff'),
+  coreColor: HexaSchema.default('ffe08aff'),
+  smoke: z.boolean().default(true),
+  smokeColor: HexaSchema.default('4a4a4a80'),
+  /** Smoke column height (m); default 6 × flame height. */
+  smokeHeight: z.number().finite().positive().max(200).optional(),
+  /** Orange ground glow ring. */
+  glow: z.boolean().default(true),
+  /** Flickering point light. Off by default: adding a light recompiles every lit material in the scene (frame stall). */
+  light: z.boolean().default(false),
+  /** Wind as [x, z] m/s, bends flame and smoke. */
+  wind: Pair.default([0.4, 0]),
+  speed: z.number().finite().positive().max(10).default(1),
+}).strict();
 
 /*
  * Vtk: simulation results (VTK legacy .vtk, EnSight Gold .case, or a dataset.json per 仿真数据交付规范) rendered as a
@@ -292,6 +321,7 @@ export const EntitySchemas = {
   }).strict(),
   HeatMap: z.object({ ...BasicShape, points: PointValuesSchema, heatMapStyle: HeatMapStyleSchema.default({}) }).strict(),
   HighlightArea: z.object({ ...BasicShape, polygon2D: Polygon2DSchema, highlightAreaStyle: HighlightAreaStyleSchema.default({}) }).strict(),
+  Fire: z.object({ ...BasicShape, location: Vec3Schema, fireStyle: FireStyleSchema.default({}) }).strict(),
   Vtk: z.object({
     ...BasicShape, ...TransformFields, source: VtkSourceSchema, placement: VtkPlacementSchema.default({}),
     vtkStyle: VtkStyleSchema.default({}), vtkPlayer: VtkPlayerSchema.default({}), vtkVolume: VtkVolumeSchema.default({}),
@@ -303,7 +333,7 @@ export type EntityInputMap = { [K in EntityType]: z.input<(typeof EntitySchemas)
 export type EntityData = EntityDataMap[EntityType];
 export type AnyEntityInput = { [K in EntityType]: EntityInputMap[K] & { type: K } }[EntityType];
 /** Types positioned by `location` (SetLocation / SnapTo). */
-export const LOCATED_TYPES: ReadonlySet<EntityType> = new Set(['Static', 'Poi', 'Window', 'Text3D', 'Vtk']);
+export const LOCATED_TYPES: ReadonlySet<EntityType> = new Set(['Static', 'Poi', 'Window', 'Text3D', 'Vtk', 'Fire']);
 /** Types with full 3D transforms (SetRotator / SetScale3d). */
 export const TRANSFORM_TYPES: ReadonlySet<EntityType> = new Set(['Static', 'Text3D', 'Vtk']);
 

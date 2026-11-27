@@ -22,7 +22,7 @@ export const AGENT_VERSION = typeof __WEB_SDK_VERSION__ !== "undefined" ? __WEB_
  * 不传 app 时可用 { viewer, client } 或 { getViewer, transport }；transport: null 表示仅本地规则、不上报。
  */
 export function createSceneAgent(options = {}) {
-  const { app, viewer, client, getViewer, customApi, clientName = "", maxRounds } = options;
+  const { app, viewer, client, getViewer, customApi, clientName = "", maxRounds, persona } = options;
   const resolve = getViewer || (() => (app ? app.viewer : viewer));
   bindViewer(resolve);
   bindCustomApi(typeof customApi === "function" ? customApi : () => customApi || (app && app.customApi) || null);
@@ -34,7 +34,7 @@ export function createSceneAgent(options = {}) {
       : deliveryClient
         ? createPlatformTransport(deliveryClient, { sdkVersion: AGENT_VERSION, clientName, sceneRevision: () => (app && app.scene ? app.scene.revision : "") })
         : null;
-  const agent = /** @type {any} */ (new SceneAgent({ transport, maxRounds }));
+  const agent = /** @type {any} */ (new SceneAgent({ transport, maxRounds, persona }));
   const offs = [];
   if (app && app.events && typeof app.events.on === "function") offs.push(app.events.on("app.updated", () => invalidateCatalog()));
   agent.invalidateCatalog = invalidateCatalog;

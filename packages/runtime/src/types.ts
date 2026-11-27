@@ -9,6 +9,18 @@ export interface ViewerOptions {
   container: HTMLElement;
   assets: AssetProvider;
   pixelRatio?: number;
+  /**
+   * Longest texture edge in pixels after decoding. `'auto'` (default): 1024, or 512 when the page URL has
+   * `?gpu=compact` (the only way to enter compact mode; GPUs are not auto-detected). `'original'` disables it.
+   */
+  textureMaxSize?: 'auto' | 256 | 512 | 1024 | 2048 | 4096 | 'original';
+  /** @deprecated No effect since 0.7.6: a context loss no longer reloads into compact mode automatically. */
+  reloadOnContextLoss?: boolean;
+  /**
+   * Draw repeated static meshes of a model (same geometry + material, 3 or more within a 24 m cell) as one
+   * InstancedMesh. Picking, node visibility, tint and outline keep working per original mesh. Default true.
+   */
+  autoInstancing?: boolean;
   /** Vtk entity data loading (file:// proxy endpoint, credentials). */
   vtk?: VtkLoaderOptions;
 }
@@ -18,8 +30,10 @@ export interface ViewerEvents {
   'viewer.contextLost': { viewerId: string };
   'viewer.contextRestored': { viewerId: string };
   'scene.loading': { sceneId: string };
-  'scene.progress': { completed: number; total: number; stage: 'download' | 'decode' };
+  'scene.progress': { completed: number; total: number; stage: 'download' | 'decode' | 'reveal' };
   'scene.loaded': { sceneId: string; sceneRevision: string; instanceId: string };
+  /** A scene loaded with `deferReveal` is fully visible: every entity shown, shaders compiled, lights in place. */
+  'scene.revealed': { sceneId: string; instanceId: string | null };
   'scene.unloaded': { viewerId: string };
   /** wdpapi OnEntityClicked; null when empty space is clicked. */
   'entity.click': EntityEvent | null;
@@ -61,6 +75,8 @@ export interface PlaybackState {
 export interface ViewerMetrics {
   viewerId: string; state: ViewerState; sceneRevision: string | null;
   width: number; height: number; pixelRatio: number;
+  /** GPU budget in effect: 'compact' on low-end / domestic GPUs or after a context loss. */
+  gpuProfile: 'standard' | 'compact'; textureMaxSize: number | null;
   averageFps: number; p95FrameMs: number;
   frames: number; drawCalls: number; triangles: number; geometries: number; textures: number;
   entities: number; parts: number; instances: number; annotations: number; listeners: number;

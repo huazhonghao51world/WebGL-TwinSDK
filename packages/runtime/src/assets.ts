@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { TwinError, parseMetadata, type AssetMetadata, type AssetProvider, type AssetRef } from '@twin/contracts';
+import { textureBudgetPlugin } from './gpu-budget.js';
 
 export interface LoadedAsset { gltf: GLTF; metadata: AssetMetadata }
 export function disposeAsset(gltf: GLTF): void {
@@ -30,12 +32,14 @@ export function disposeAsset(gltf: GLTF): void {
   for (const skeleton of skeletons) skeleton.dispose();
 }
 
-export async function loadAsset(ref: AssetRef, provider: AssetProvider, signal: AbortSignal): Promise<LoadedAsset> {
+export async function loadAsset(ref: AssetRef, provider: AssetProvider, signal: AbortSignal, textureMaxSize = Infinity): Promise<LoadedAsset> {
   const metadata = parseMetadata(await provider.metadata(ref, signal));
   if (metadata.assetId !== ref.assetId) throw new TwinError('E_ASSET_LOAD_FAILED', 'Asset metadata identity mismatch');
   const bytes = await provider.binary(ref, signal);
   if (signal.aborted) throw new TwinError('E_OPERATION_CANCELLED', 'Asset load cancelled');
-  const gltf = await new GLTFLoader().parseAsync(bytes, '');
+  // EXT_meshopt_compression：场景组导出的压缩 GLB 直接加载，无需导入前解压。
+  await MeshoptDecoder.ready;
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(textureBudgetPlugin(textureMaxSize, signal)).parseAsync(bytes, '');
   if (signal.aborted) {
     disposeAsset(gltf);
     throw new TwinError('E_OPERATION_CANCELLED', 'Asset decode finished after cancellation');

@@ -126,7 +126,12 @@ function chunkCapacity(renderer: THREE.WebGLRenderer): number {
   const gl = renderer.getContext();
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-  return /Intel|Iris|UHD|HD Graphics|Radeon\(TM\)|Radeon Graphics|Vega \d+ Graphics|Microsoft Basic|SwiftShader|llvmpipe|Mali|Adreno|PowerVR|Apple/i.test(name) ? 4 : 32;
+  // A full 32-layer 2048² sRGB array with mips is ~680 MB: integrated / domestic GPUs get 4 layers (~85 MB).
+  return /Intel|Iris|UHD|HD Graphics|Radeon\(TM\)|Radeon Graphics|Vega \d+ Graphics|Microsoft Basic|SwiftShader|llvmpipe|Mali|Adreno|PowerVR|Apple/i.test(name) || lowEndGpu(name) ? 4 : 32;
+}
+/** Domestic / Mesa-driven GPUs that mishandle GPU-side framebuffer copies into texture arrays. */
+export function lowEndGpu(name: string): boolean {
+  return /moore ?threads|\bmtt\b|jingjia|\bjm\d{4}|glenfly|arise|zhaoxin|innosilicon|fantasy|loongson|phytium|iluvatar|metax|biren|mesa|llvmpipe|softpipe|swiftshader/i.test(name);
 }
 
 class Atlas {
@@ -135,6 +140,9 @@ class Atlas {
   private used: number[] = [];
   private scratchTexture: WebGLTexture | null = null;
   private readFramebuffer: WebGLFramebuffer | null = null;
+  private mipCanvas: HTMLCanvasElement | null = null;
+  /** Build mip levels on the CPU and upload them directly (no framebuffer copies); set for low-end GPUs. */
+  cpuMips = false;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly capacity: number, private readonly onChunk: (index: number, texture: THREE.DataArrayTexture) => void) {}
   private create(depth: number): THREE.DataArrayTexture {
     const texture = new THREE.DataArrayTexture(null, PAGE, PAGE, depth);
@@ -159,7 +167,7 @@ class Atlas {
   private grow(): boolean {
     const last = this.chunks[this.chunks.length - 1];
     const lastDepth = last?.image.depth ?? 0;
-    if (last && lastDepth < this.capacity) {
+    if (last && lastDepth < this.capacity && !this.cpuMips) {
       const next = this.create(Math.min(this.capacity, lastDepth * 2));
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       const state = this.renderer.state;
@@ -183,7 +191,8 @@ class Atlas {
       this.onChunk(this.chunks.length - 1, next);
     } else {
       if (this.chunks.length >= MAX_CHUNKS) return false;
-      this.chunks.push(this.create(Math.min(this.capacity, 2)));
+      // CPU mode never grows an array by GPU copy: start each one at full depth.
+      this.chunks.push(this.create(this.cpuMips ? this.capacity : Math.min(this.capacity, 2)));
       this.onChunk(this.chunks.length - 1, this.chunks[this.chunks.length - 1]);
     }
     const total = (this.chunks.length - 1) * this.capacity + this.chunks[this.chunks.length - 1].image.depth;
@@ -238,6 +247,10 @@ class Atlas {
     if (!handle) return slot;
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     const state = this.renderer.state;
+    if (this.cpuMips) {
+      this.uploadFromCanvas(gl, handle, canvas, slot, base);
+      return slot;
+    }
     this.scratchTexture ||= gl.createTexture();
     this.readFramebuffer ||= gl.createFramebuffer();
     state.bindTexture(gl.TEXTURE_2D, this.scratchTexture);
@@ -261,6 +274,35 @@ class Atlas {
     state.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     state.unbindTexture();
     return slot;
+  }
+  /**
+   * Low-end / domestic GPUs (Mesa / ANGLE GL drivers): the GPU-side path renders a scratch NPOT texture's mip levels
+   * through a read framebuffer into an sRGB texture array, which these drivers mishandle (incomplete framebuffer
+   * "attachments are not all the same size", corrupted state, context loss). Here every level is downscaled on a
+   * 2D canvas and uploaded with texSubImage3D: no framebuffers, no generateMipmap.
+   */
+  private uploadFromCanvas(gl: WebGL2RenderingContext, handle: WebGLTexture, canvas: HTMLCanvasElement, slot: PoiSlot, base: number): void {
+    const state = this.renderer.state;
+    const scratch = this.mipCanvas ||= document.createElement('canvas');
+    const context = scratch.getContext('2d', { willReadFrequently: false })!;
+    state.bindTexture(gl.TEXTURE_2D_ARRAY, handle);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    for (let stored = 0; stored < STORED_LEVELS; stored++) {
+      const level = base + stored;
+      const w = Math.max(1, Math.floor(canvas.width / 2 ** level));
+      const h = Math.max(1, Math.floor(canvas.height / 2 ** level));
+      scratch.width = w; scratch.height = h;
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      context.clearRect(0, 0, w, h);
+      context.drawImage(canvas, 0, 0, w, h);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, stored, slot.x >> stored, slot.y >> stored, slot.layer % this.capacity, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+      if (w === 1 && h === 1) break;
+    }
+    state.unbindTexture();
   }
   free(slot: PoiSlot): void {
     const shelf = slot.shelf;
@@ -383,7 +425,10 @@ export class PoiLayer {
     this.normal = new Batch(this.material, 10, 'twin-poi-batch');
     this.top = new Batch(this.material, 1000, 'twin-poi-batch-top');
     parent.add(this.normal.mesh, this.top.mesh);
+    this.atlas.cpuMips = PoiLayer.forceCpuMips;
   }
+  /** Set by the viewer in compact (low GPU memory) mode before any POI layer is created. */
+  static forceCpuMips = false;
   static readonly maxBitmapSize = Atlas.maxSize;
   add(item: PoiItem): void {
     if (this.index.has(item)) return;

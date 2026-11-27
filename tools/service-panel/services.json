@@ -1,0 +1,112 @@
+{
+    "panelPort":  5099,
+    "services":  [
+                     {
+                         "id":  "twin-platform",
+                         "name":  "Twin 平台开发栈",
+                         "desc":  "平台 API + 资产 Worker + 演示大屏 + 编辑器（含 Agent 管理）+ API 调试台",
+                         "cwd":  "E:\\All_in_wdp\\wdpapi_sdk\\threejs-twin-p0",
+                         "start":  "npm run dev:lan",
+                         "match":  "threejs-twin-p0",
+                         "ports":  {
+                                       "5184":  "平台 API",
+                                       "5185":  "演示大屏",
+                                       "5186":  "编辑器",
+                                       "5188":  "API 调试台"
+                                   },
+                         "links":  [
+                                       {
+                                           "label":  "编辑器",
+                                           "port":  5186,
+                                           "path":  "/"
+                                       },
+                                       {
+                                           "label":  "Agent 管理",
+                                           "port":  5186,
+                                           "path":  "/#/agent"
+                                       },
+                                       {
+                                           "label":  "API 调试台",
+                                           "port":  5188,
+                                           "path":  "/"
+                                       },
+                                       {
+                                           "label":  "演示大屏",
+                                           "port":  5185,
+                                           "path":  "/"
+                                       },
+                                       {
+                                           "label":  "健康检查",
+                                           "port":  5184,
+                                           "path":  "/api/health"
+                                       }
+                                   ]
+                     },
+                     {
+                         "id":  "verdaccio",
+                         "name":  "Verdaccio 内部 npm 源",
+                         "desc":  "@twin/web-sdk 发布源",
+                         "cwd":  "E:\\All_in_wdp\\tools\\verdaccio",
+                         "start":  "npx verdaccio --config config.yaml",
+                         "match":  "verdaccio",
+                         "ports":  {
+                                       "4873":  "npm 源"
+                                   },
+                         "links":  [
+                                       {
+                                           "label":  "源首页",
+                                           "port":  4873,
+                                           "path":  "/"
+                                       }
+                                   ]
+                     },
+                     {
+                         "id":  "dengta-twin",
+                         "name":  "灯塔大屏（twinSDK 版）",
+                         "desc":  "dengta-twinProject",
+                         "cwd":  "E:\\All_in_wdp\\wdpapi_sdk\\dengta-twinProject",
+                         "start":  "npm run serve",
+                         "env":  {
+                                     "VUE_APP_RUN_PORT":  "3666"
+                                 },
+                         "match":  "dengta-twinProject",
+                         "links":  [
+                                       {
+                                           "label":  "打开",
+                                           "port":  3666,
+                                           "path":  "/"
+                                       }
+                                   ]
+                     },
+                     {
+                         "id":  "starter",
+                         "name":  "Vue 接入模板",
+                         "desc":  "twin-vue-starter",
+                         "cwd":  "E:\\All_in_wdp\\wdpapi_sdk\\twin-vue-starter",
+                         "start":  "npm run serve",
+                         "env":  {
+                                     "VUE_APP_RUN_PORT":  "3667"
+                                 },
+                         "match":  "twin-vue-starter",
+                         "links":  [
+                                       {
+                                           "label":  "打开",
+                                           "port":  3667,
+                                           "path":  "/"
+                                       }
+                                   ]
+                     },
+                     {
+                         "id":  "agent-server",
+                         "name":  "旧 agent-server（已停用）",
+                         "desc":  "大模型网关已迁到平台；在「Agent 管理 → 模型配置」填好后可停止并删除",
+                         "cwd":  "E:\\All_in_wdp\\wdpapi_sdk\\twin-vue-starter",
+                         "start":  "node agent-server/server.js",
+                         "match":  "agent-server[\\\\/]server\\.js",
+                         "ports":  {
+                                       "3690":  "旧网关"
+                                   },
+                         "noStart":  true
+                     }
+                 ]
+}

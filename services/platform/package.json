@@ -11,7 +11,8 @@
     "@twin/custom-sdk": "0.1.0",
     "fastify": "5.6.1",
     "gltf-validator": "2.0.0-dev.3.10",
-    "three": "0.180.0",
+    "meshoptimizer": "0.22.0",
+    "three": "0.187.0",
     "@twin/runtime": "0.1.0"
   }
 }

@@ -2,7 +2,7 @@ export { TwinViewer, createTwinViewer } from './viewer.js';
 export { EventBus } from './events.js';
 export type { BoxSelectOptions, CameraLimits, ResolvedCameraLimits, OutlineStyle, ScreenRect } from './feature-types.js';
 export {
-  Entity, Static, Poi, Window, Range, Path, Parabola, Text3D, HeatMap, HighlightArea, Vtk, createEntity,
+  Entity, Static, Poi, Window, Range, Path, Parabola, Text3D, HeatMap, HighlightArea, Vtk, Fire, createEntity,
   type EntityEvent, type EntityEventKind,
 } from './entity/entity.js';
 export {

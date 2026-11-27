@@ -16,6 +16,36 @@ const cullFrustum = new THREE.Frustum();
 const SORT_FLOAT = new Float32Array(1);
 const SORT_BITS = new Uint32Array(SORT_FLOAT.buffer);
 const SORT_COUNTS = new Uint32Array(256);
+/** Auto-instancing: repeated static meshes nearer than this (metres, XZ grid) share one InstancedMesh, so frustum culling stays effective. */
+const INSTANCE_CELL = 24;
+const MIN_INSTANCES = 3;
+const ZERO_SCALE = new THREE.Vector3(0, 0, 0);
+const PROXY_MASK = (1 << PROXY_LAYER) >>> 0;
+const instanceMatrix = new THREE.Matrix4();
+const parentInverse = new THREE.Matrix4();
+/**
+ * Repeated static meshes of one entity (same geometry + material) drawn as one InstancedMesh. The original meshes
+ * stay in the hierarchy on PROXY_LAYER: picking, node visibility, bounds and getMeshes() keep using them; a member
+ * that gets its own material (tint, outline pin, extension swap) is drawn by itself until it shares again.
+ */
+interface AutoInstance {
+  mesh: THREE.InstancedMesh;
+  /** Entity whose meshes this instance draws. */
+  entityId: string;
+  members: THREE.Mesh[];
+  /** Last uploaded world matrix per member (NaN = never). */
+  matrices: Float64Array;
+  shown: Uint8Array;
+}
+function rigidOrthogonal(matrix: THREE.Matrix4): boolean {
+  // InstancedMesh cannot flip winding per instance and its normal matrix assumes no shear.
+  if (!(matrix.determinant() > 0)) return false;
+  const e = matrix.elements;
+  const dot = (a: number, b: number) => e[a] * e[b] + e[a + 1] * e[b + 1] + e[a + 2] * e[b + 2];
+  const len = (a: number) => Math.sqrt(dot(a, a));
+  const lx = len(0); const ly = len(4); const lz = len(8);
+  return Math.abs(dot(0, 4)) < 1e-5 * lx * ly && Math.abs(dot(0, 8)) < 1e-5 * lx * lz && Math.abs(dot(4, 8)) < 1e-5 * ly * lz;
+}
 interface BatchInternals {
   _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _visibilityChanged: boolean;
   _indirectTexture: THREE.DataTexture; _instanceInfo: unknown[]; _geometryInfo: Array<{ start: number; count: number }>;
@@ -249,8 +279,15 @@ export class SceneGraph {
   private bvh: ObjectBvh | null = null;
   private boundsCurrent = false;
   private boundsEpoch = -1;
+  private readonly autoInstances: AutoInstance[] = [];
+  private readonly autoMembers = new WeakSet<THREE.Object3D>();
+  private readonly autoPins = new Map<string, Set<THREE.Object3D>>();
+  private readonly forcedStandalone = new Set<THREE.Object3D>();
+  /** Something that casts shadows moved / appeared / disappeared since the last consumeShadowDirty(). */
+  private shadowDirty = true;
+  private visibleCount = -1;
 
-  constructor(readonly document: SceneDocument, assets: Map<string, LoadedAsset>) {
+  constructor(readonly document: SceneDocument, assets: Map<string, LoadedAsset>, options: { autoInstancing?: boolean } = {}) {
     const batches = new Map<string, Draw[]>();
     const standardBatches = new Map<string, Draw[]>();
     try {
@@ -317,7 +354,11 @@ export class SceneGraph {
             }
           });
           // Instanced entities keep a non-rendered transform tree for stable nodes and exact parent-space motion.
-          if (definition.renderMode === 'standard') root.add(model);
+          if (definition.renderMode === 'standard') {
+            root.add(model);
+            // Animated assets move nodes every frame; only static assets are instanced.
+            if (options.autoInstancing !== false && !asset.gltf.animations.length && !asset.metadata.clips.length) this.instanceRepeated(render);
+          }
         }
       }
       for (const render of this.entities.values()) {
@@ -436,12 +477,13 @@ export class SceneGraph {
       box.applyMatrix4(mesh.matrixWorld);
     });
   }
-  /** Detects moved objects: uploads batch transforms and refits pick bounds. */
-  private refreshBounds(): void {
-    if (!this.bvh) return;
+  /** Detects moved objects: uploads batch transforms and refits pick bounds. Returns true when anything moved. */
+  private refreshBounds(): boolean {
+    if (!this.bvh) return false;
     // [native-three] lazyMatrix 已关闭，transforms.epoch 不再递增，不能用它判断"没有物体移动"；改为每次拾取时逐个比较矩阵。
     // if (this.boundsCurrent && this.boundsEpoch === transforms.epoch) return;
     this.boundsEpoch = transforms.epoch;
+    let moved = false;
     const matrices = this.trackedMatrices;
     for (let index = 0; index < this.tracked.length; index++) {
       const object = this.tracked[index];
@@ -453,24 +495,32 @@ export class SceneGraph {
         if (matrices[offset + k] === elements[k]) continue;
         matrices.set(elements, offset);
         this.bvh.invalidate(index);
+        moved = true;
         const draw = this.trackedDraw[index];
         if (draw) draw.batch!.mesh.setInstanceTransform(draw.batchId, matrix);
         break;
       }
     }
     this.boundsCurrent = true;
+    return moved;
   }
   /**
-   * Uploads proxy transforms/visibility into the batches and refreshes instanced bounds.
+   * Uploads proxy transforms/visibility into the batches and auto-instances and refreshes instanced bounds.
    * Call after the world matrices are current and before rendering.
    */
   prepareRender(): void {
     this.preparePicking();
-    if (!this.batches.length) return;
-    // Batches need current instance transforms every frame; without batches bounds are refreshed lazily at pick time.
-    this.refreshBounds();
+    // Every frame (not only at pick time): moved meshes must refresh the shadow maps.
+    if (this.refreshBounds()) this.shadowDirty = true;
     const stamp = ++this.visibleStamp;
-    this.root.traverseVisible(object => { (object as Stamped)[VISIBLE_STAMP] = stamp; });
+    let visibleCount = 0;
+    this.root.traverseVisible(object => {
+      (object as Stamped)[VISIBLE_STAMP] = stamp;
+      visibleCount++;
+      // Code that clones a proxy's layer mask (e.g. a package that batches meshes itself) would otherwise draw nothing.
+      if (object.layers.mask >>> 0 === PROXY_MASK && !this.autoMembers.has(object) && !this.objects.get(object)?.[0]?.batch) object.layers.set(0);
+    });
+    if (visibleCount !== this.visibleCount) { this.visibleCount = visibleCount; this.shadowDirty = true; }
     for (const batch of this.batches) {
       for (const draw of batch.draws) {
         const source = draw.source;
@@ -478,6 +528,95 @@ export class SceneGraph {
         batch.mesh.setInstanceShown(draw.batchId, draw.standalone === null && visible);
       }
     }
+    for (const auto of this.autoInstances) this.syncAutoInstance(auto, stamp);
+  }
+  /** True once after anything that casts or receives shadows changed (moved, shown, hidden, re-materialised). */
+  consumeShadowDirty(): boolean {
+    const dirty = this.shadowDirty;
+    this.shadowDirty = false;
+    return dirty;
+  }
+  /**
+   * Objects to show together when revealing the scene progressively: per visible entity its root plus the
+   * auto-instances that draw its meshes, ordered from the lightest entity to the heaviest.
+   */
+  revealGroups(arrival: string[] = []): Array<{ entityId: string; objects: THREE.Object3D[] }> {
+    const groups: Array<{ entityId: string; objects: THREE.Object3D[]; rank: number }> = [];
+    for (const render of this.entities.values()) {
+      if (!render.root.visible) continue;
+      const objects: THREE.Object3D[] = [render.root];
+      for (const auto of this.autoInstances) if (auto.entityId === render.definition.entityId) objects.push(auto.mesh);
+      const ref = render.definition.assetRef;
+      const at = ref ? arrival.indexOf(`${ref.assetId}@${ref.assetRevision}`) : -1;
+      // Asset arrival order (first decoded first shown, like the workbench); entities without an asset first.
+      groups.push({ entityId: render.definition.entityId, objects, rank: at < 0 ? (ref ? 1e6 + render.draws.length : -1) : at });
+    }
+    return groups.sort((a, b) => a.rank - b.rank).map(({ entityId, objects }) => ({ entityId, objects }));
+  }
+  private instanceRepeated(render: EntityRender): void {
+    const model = render.model!;
+    model.updateMatrixWorld(true);
+    const groups = new Map<string, THREE.Mesh[]>();
+    model.traverse(object => {
+      const mesh = object as THREE.Mesh;
+      if (mesh.constructor !== THREE.Mesh || Array.isArray(mesh.material) || mesh.material.transparent) return;
+      const geometry = mesh.geometry;
+      if (!geometry.attributes.position || geometry.groups.length > 1 || Object.keys(geometry.morphAttributes).length) return;
+      if (mesh.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || !rigidOrthogonal(mesh.matrixWorld)) return;
+      const e = mesh.matrixWorld.elements;
+      const key = `${geometry.uuid}|${mesh.material.uuid}|${Math.floor(e[12] / INSTANCE_CELL)}|${Math.floor(e[14] / INSTANCE_CELL)}`;
+      const group = groups.get(key);
+      if (group) group.push(mesh); else groups.set(key, [mesh]);
+    });
+    for (const members of groups.values()) {
+      if (members.length < MIN_INSTANCES) continue;
+      const first = members[0];
+      const mesh = new THREE.InstancedMesh(first.geometry, first.material as THREE.Material, members.length);
+      mesh.name = 'twin-auto-instance';
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      // Picking keeps using the original meshes (proxy layer); the instance itself is never a ray target.
+      mesh.raycast = () => {};
+      for (const member of members) { member.layers.set(PROXY_LAYER); this.autoMembers.add(member); }
+      this.root.add(mesh);
+      this.autoInstances.push({ mesh, entityId: render.definition.entityId, members, matrices: new Float64Array(members.length * 16).fill(Number.NaN), shown: new Uint8Array(members.length) });
+    }
+  }
+  private syncAutoInstance(auto: AutoInstance, stamp: number): void {
+    const { mesh, members, matrices, shown } = auto;
+    // An extension (scene profile) that swaps the material of every member is adopted by the instance.
+    const lead = members[0].material as THREE.Material;
+    if (lead !== mesh.material && !Array.isArray(lead) && !this.materials.has(lead)
+      && members.every(member => member.material === lead || this.materials.has(member.material as THREE.Material))) {
+      mesh.material = lead;
+      this.shadowDirty = true;
+    }
+    let changed = false;
+    for (let i = 0; i < members.length; i++) {
+      const member = members[i];
+      // Tinted (own material copy), outlined or re-materialised members are drawn by themselves.
+      const alone = member.material !== mesh.material || this.forcedStandalone.has(member);
+      const layer = alone ? 0 : PROXY_LAYER;
+      if (member.layers.mask >>> 0 !== ((1 << layer) >>> 0)) { member.layers.set(layer); this.shadowDirty = true; }
+      const visible = !alone && !!member.parent && (member as Stamped)[VISIBLE_STAMP] === stamp ? 1 : 0;
+      const offset = i * 16;
+      if (visible) {
+        const elements = member.matrixWorld.elements;
+        let moved = shown[i] === 0;
+        for (let k = 0; k < 16 && !moved; k++) if (matrices[offset + k] !== elements[k]) moved = true;
+        if (moved) { matrices.set(elements, offset); mesh.setMatrixAt(i, member.matrixWorld); changed = true; }
+      } else if (shown[i]) {
+        mesh.setMatrixAt(i, instanceMatrix.makeScale(ZERO_SCALE.x, ZERO_SCALE.y, ZERO_SCALE.z));
+        changed = true;
+      }
+      shown[i] = visible;
+    }
+    if (!changed) return;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    mesh.computeBoundingBox();
+    this.shadowDirty = true;
   }
   /** Scene intersections for a ray (BVH pre-filtered); `extra` objects are always tested. */
   intersect(raycaster: THREE.Raycaster, extra: THREE.Object3D[] = []): THREE.Intersection[] {
@@ -488,6 +627,10 @@ export class SceneGraph {
   }
   /** Draws outlined meshes outside their batch so post-processing can isolate them; `meshes = []` releases a pin. */
   pin(id: string, meshes: THREE.Object3D[]): void {
+    const auto = new Set(meshes.filter(mesh => this.autoMembers.has(mesh)));
+    if (auto.size) this.autoPins.set(id, auto); else this.autoPins.delete(id);
+    this.forcedStandalone.clear();
+    for (const set of this.autoPins.values()) for (const mesh of set) this.forcedStandalone.add(mesh);
     const previous = this.pins.get(id);
     const next = new Set<Draw>();
     for (const mesh of meshes) for (const draw of this.objects.get(mesh) || []) if (draw.batch) next.add(draw);
@@ -770,6 +913,9 @@ export class SceneGraph {
       }
       if (draw.shared) {
         const pbr = entity.definition.material.metalness !== undefined || entity.definition.material.roughness !== undefined;
+        // Extensions (scene profile packages) may swap a mesh's material; adopt it as the new shared source instead of discarding it.
+        const current = Array.isArray(draw.mesh.material) ? draw.mesh.material : [draw.mesh.material];
+        if (draw.mesh.material !== draw.shared && !current.every(material => this.materials.has(material))) draw.shared = draw.mesh.material;
         const own = draw.mesh.material !== draw.shared;
         if (!color && !pbr) {
           if (own) this.releaseOwn(draw);
@@ -794,6 +940,10 @@ export class SceneGraph {
     this.root.removeFromParent();
     for (const mesh of this.instanceMeshes) mesh.dispose();
     for (const batch of this.batches) batch.mesh.dispose();
+    for (const auto of this.autoInstances) auto.mesh.dispose();
+    this.autoInstances.length = 0;
+    this.autoPins.clear();
+    this.forcedStandalone.clear();
     for (const material of this.materials) material.dispose();
     for (const skeleton of this.skeletons) skeleton.dispose();
     this.root.clear();

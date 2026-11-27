@@ -7,6 +7,7 @@
  *   - trace ：再加上查询类接口（get* / is* / list）与高频事件（相机变化、加载进度、鼠标移入移出）
  * 运行时切换：TwinLog.setLevel('debug')，或在控制台执行 localStorage.setItem('twin:log', 'debug') 后刷新。
  */
+import { REVISION as THREE_REVISION } from 'three';
 
 export type TwinLogLevel = 'off' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
 const LEVELS: TwinLogLevel[] = ['off', 'error', 'warn', 'info', 'debug', 'trace'];
@@ -155,7 +156,7 @@ export function printSignature(): void {
     ['作者', SDK_AUTHOR, '#fbbf24'],
     ['版本', `v${SDK_VERSION}`, '#34d399'],
     ['构建', BUILD_TIME, '#e2e8f0'],
-    ['内核', 'three.js r180 · WebGL 2.0', '#e2e8f0'],
+    ['内核', `three.js r${THREE_REVISION} · WebGL 2.0`, '#e2e8f0'],
     ['日志', `${level}　TwinLog.setLevel('debug') 查看全部调用`, '#38bdf8'],
   ];
   const format = items.map(() => '%c %s %c %s ').join('%c  ');

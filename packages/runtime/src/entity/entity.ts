@@ -103,6 +103,8 @@ export class Parabola extends Entity<'Parabola'> { constructor(options: EntityIn
 export class Text3D extends Entity<'Text3D'> { constructor(options: EntityInputMap['Text3D']) { super('Text3D', options); } }
 export class HeatMap extends Entity<'HeatMap'> { constructor(options: EntityInputMap['HeatMap']) { super('HeatMap', options); } }
 export class HighlightArea extends Entity<'HighlightArea'> { constructor(options: EntityInputMap['HighlightArea']) { super('HighlightArea', options); } }
+/** Particle fire (flame, embers, smoke column, ground glow, flickering light) at `location`. */
+export class Fire extends Entity<'Fire'> { constructor(options: EntityInputMap['Fire']) { super('Fire', options); } }
 
 /**
  * Simulation result (VTK legacy / EnSight Gold / dataset.json). Besides the common entity API it exposes data
@@ -127,7 +129,7 @@ export class Vtk extends Entity<'Vtk'> {
   seek(frame: number): Promise<this> { return this.update({ vtkPlayer: { frame } }); }
 }
 
-const CLASSES = { Static, Poi, Window, Range, Path, Parabola, Text3D, HeatMap, HighlightArea, Vtk } as const;
+const CLASSES = { Static, Poi, Window, Range, Path, Parabola, Text3D, HeatMap, HighlightArea, Vtk, Fire } as const;
 /** Creates an entity from wdpapi-style JSON `{ type: 'Poi', ...options }`. */
 export function createEntity(json: { type: string } & Record<string, unknown>): Entity {
   if (!json || typeof json !== 'object') throw new TwinError('E_INVALID_ARGUMENT', 'Entity JSON must be an object');
