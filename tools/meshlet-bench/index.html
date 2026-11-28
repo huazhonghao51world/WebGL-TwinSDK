@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>XY Meshlet 对照测试</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; color: #e2e8f0; font: 13px/1.5 system-ui, sans-serif; }
+  #hud { position: fixed; left: 10px; top: 10px; padding: 8px 12px; background: rgba(2, 6, 23, .8); border-radius: 8px; white-space: pre; z-index: 2; }
+</style>
+<script>
+  // ?mode=webgl（现网同款 WebGLRenderer）| webgpu（WebGPU 默认管线）| meshlet（WebGPU + MeshletDrawingPipeline）
+  const q = new URLSearchParams(location.search);
+  window.BENCH = {
+    mode: q.get('mode') || 'meshlet',
+    lod: Number(q.get('lod') || 1.5),
+    occlusion: q.get('occlusion') !== '0',
+    shadows: q.get('shadows') === '1',
+    static: q.get('static') === '1',
+    seconds: Number(q.get('seconds') || 8),
+    models: (q.get('models') || 'L_Building,L_Building2,L_Prop,L_Mesh,L_shinei').split(','),
+  };
+  const build = BENCH.mode === 'webgl' ? '/three/build/three.module.js' : '/three/build/three.webgpu.js';
+  document.write(`<script type="importmap">${JSON.stringify({ imports: { three: build, 'three/webgpu': '/three/build/three.webgpu.js', 'three/tsl': '/three/build/three.tsl.js', 'three/addons/': '/three/examples/jsm/' } })}<\/script>`);
+</script>
+</head>
+<body>
+<div id="hud">加载中…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const B = window.BENCH;
+const hud = document.getElementById('hud');
+const log = (s) => { hud.textContent = s; };
+const result = { mode: B.mode, lod: B.lod, occlusion: B.occlusion, shadows: B.shadows, static: B.static, ua: navigator.userAgent };
+window.BENCH_RESULT = null;
+
+try {
+  const t0 = performance.now();
+  let renderer;
+  if (B.mode === 'webgl') {
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  } else {
+    if (!navigator.gpu) throw new Error('浏览器不支持 WebGPU');
+    // 整个场景的 meshlet 数据放在共享缓冲区里，超过默认 256 MB 上限，按显卡实际能力申请
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    const requiredLimits = { maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize };
+    result.limits = requiredLimits;
+    renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance', requiredLimits });
+    if (B.mode === 'meshlet') {
+      const { MeshletDrawingPipeline } = await import('three/addons/pipelines/MeshletDrawingPipeline.js');
+      renderer.drawingPipeline = new MeshletDrawingPipeline({ lodThreshold: B.lod, occlusionCulling: B.occlusion });
+    }
+    await renderer.init();
+    result.backend = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2-fallback';
+  }
+  renderer.setPixelRatio(1);
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = B.shadows;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1220);
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(120, 200, 80);
+  sun.castShadow = B.shadows;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, far: 600 });
+  scene.add(sun);
+
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  let tris = 0, meshes = 0, eligible = 0;
+  const why = {};
+  const reason = (o) => {
+    const m = o.material;
+    if (Array.isArray(m)) return 'multi-material';
+    if (m.transparent) return 'transparent';
+    if (m.side !== THREE.FrontSide) return 'doubleSided';
+    if (m.vertexColors) return 'vertexColors';
+    if (m.depthWrite === false || m.depthTest === false) return 'depth off';
+    for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture && v.channel !== 0) return 'uv1 texture'; }
+    if (o.matrixWorld.determinant() <= 0) return 'mirrored';
+    return null;
+  };
+  for (const name of B.models) {
+    log(`加载 ${name}.glb …`);
+    const gltf = await loader.loadAsync(`/models/${name}.glb`);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      meshes++;
+      const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+      o.castShadow = o.receiveShadow = B.shadows;
+    });
+    if (B.static && THREE.BundleGroup) {
+      // 静态场景：录制成 render bundle，meshlet 管线在 bundle 内批量绘制（官方城市示例同款）
+      const group = new THREE.BundleGroup();
+      group.static = true;
+      group.add(gltf.scene);
+      scene.add(group);
+    } else scene.add(gltf.scene);
+    scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const r = reason(o);
+      const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+      if (r) why[r] = (why[r] || 0) + Math.round(t); else eligible += t;
+    });
+  }
+  result.meshletEligibleTris = Math.round(eligible);
+  result.fallbackTrisByReason = why;
+  result.meshes = meshes; result.trianglesTotal = Math.round(tris);
+  result.loadMs = Math.round(performance.now() - t0);
+
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 3000);
+  // 与交付端一致的两个机位：初始全景、地面近景（遮挡多）
+  const views = {
+    overview: { position: [174.49, 140.58, 127.86], target: [64.2, 17, 12.15] },
+    street: { position: [-20, 16, 40], target: [60, 14, -10] },
+  };
+  const setView = (v, angle = 0) => {
+    const t = new THREE.Vector3(...v.target);
+    const p = new THREE.Vector3(...v.position).sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle).add(t);
+    camera.position.copy(p); camera.lookAt(t); camera.updateMatrixWorld();
+  };
+
+  // 预热：编译所有管线 / 生成 meshlet（计入准备时间）
+  log('编译 / 预处理 …');
+  const t1 = performance.now();
+  setView(views.overview);
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+  for (let i = 0; i < 10; i++) { renderer.render(scene, camera); await new Promise((r) => requestAnimationFrame(r)); }
+  result.prepareMs = Math.round(performance.now() - t1);
+
+  const info = () => B.mode === 'meshlet' && renderer.drawingPipeline.info
+    ? `${renderer.drawingPipeline.info.triangles}+${renderer.info.render.triangles}`
+    : renderer.info.render.triangles;
+
+  // 每个机位：镜头绕目标匀速旋转 seconds 秒，记录逐帧间隔（rAF 间隔，含 CPU + GPU）
+  result.views = {};
+  for (const [name, v] of Object.entries(views)) {
+    const frames = []; let drawn = 0;
+    const start = performance.now(); let last = start;
+    await new Promise((done) => {
+      const step = () => {
+        const now = performance.now();
+        if (now - start > B.seconds * 1000) return done();
+        setView(v, ((now - start) / (B.seconds * 1000)) * Math.PI * 0.5);
+        renderer.render(scene, camera);
+        frames.push(now - last); last = now;
+        drawn = info();
+        log(`${B.mode}  ${name}  ${frames.length} 帧  ${(1000 / (frames.slice(-30).reduce((a, b) => a + b, 0) / Math.min(30, frames.length))).toFixed(1)} fps`);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    frames.shift();
+    const sorted = [...frames].sort((a, b) => a - b);
+    const avg = frames.reduce((a, b) => a + b, 0) / frames.length;
+    result.views[name] = {
+      fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2),
+      p95Ms: +sorted[Math.floor(sorted.length * 0.95)].toFixed(2), frames: frames.length, trianglesDrawn: drawn,
+    };
+  }
+  window.BENCH_RESULT = result;
+  log(JSON.stringify(result, null, 1));
+} catch (e) {
+  window.BENCH_RESULT = { ...result, error: String(e && e.stack || e) };
+  log('失败：' + e);
+}
+</script>
+</body>
+</html>
