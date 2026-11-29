@@ -240,6 +240,12 @@ export class TwinViewer {
         return result;
       },
       requestShadows: () => { this.renderer.shadowMap.needsUpdate = true; },
+      animations: entityId => {
+        this.ready();
+        const entity = this.document?.entities.find(item => item.entityId === entityId);
+        const asset = entity?.assetRef && this.loadedAssets.get(`${entity.assetRef.assetId}@${entity.assetRef.assetRevision}`);
+        return asset ? asset.gltf.animations : [];
+      },
       paint: (ref, id, color, priority) => {
         const graph = this.ready();
         if (color) graph.setState(ref, { id, color, priority }); else graph.clearState(ref, id);

@@ -18,6 +18,7 @@ export interface ExtensionHostOptions {
   nodes: () => Array<{ entityId: string; nodeKey: string; name: string; label?: string }>;
   target: () => THREE.Vector3;
   requestShadows: () => void;
+  animations: (entityId: string) => THREE.AnimationClip[];
   paint: (ref: NodeRef, id: string, color: string | null, priority: number) => void;
 }
 
@@ -100,6 +101,11 @@ export class ExtensionHost {
   }
   /** Updates shadow maps after changing lights or visibility. */
   updateShadows(): void { this.options.requestShadows(); }
+  /**
+   * glTF animation clips of a model entity (shared, read-only: do not modify or dispose). Tracks bind by node name,
+   * so an AnimationMixer on getObject({ entityId }) drives the entity's own instance.
+   */
+  getAnimations(entityId: string): THREE.AnimationClip[] { return this.options.animations(entityId); }
 
   /** Returns existing state under key or creates it; state survives between calls until reset/disposeState. */
   state<T extends ExtensionState>(key: string, create: () => T): T {
