@@ -254,10 +254,10 @@ class Atlas {
     this.scratchTexture ||= gl.createTexture();
     this.readFramebuffer ||= gl.createFramebuffer();
     state.bindTexture(gl.TEXTURE_2D, this.scratchTexture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
     gl.generateMipmap(gl.TEXTURE_2D);
     state.bindFramebuffer(gl.READ_FRAMEBUFFER, this.readFramebuffer);
@@ -286,10 +286,10 @@ class Atlas {
     const scratch = this.mipCanvas ||= document.createElement('canvas');
     const context = scratch.getContext('2d', { willReadFrequently: false })!;
     state.bindTexture(gl.TEXTURE_2D_ARRAY, handle);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
     for (let stored = 0; stored < STORED_LEVELS; stored++) {
       const level = base + stored;
       const w = Math.max(1, Math.floor(canvas.width / 2 ** level));

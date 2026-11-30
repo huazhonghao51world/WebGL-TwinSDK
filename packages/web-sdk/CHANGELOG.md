@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.7.9
+
+- 修复骨骼动画错乱：POI 图标上传直接调用 `gl.pixelStorei(UNPACK_FLIP_Y_WEBGL, true)`，绕过 three 的状态缓存，之后骨骼矩阵 DataTexture 上传被上下翻转，蒙皮网格（机械臂等）用错骨骼矩阵。改为经 `renderer.state.pixelStorei` 设置。
+
 ## 0.7.8
 
-- `viewer.extensions.getAnimations(entityId)`???????? glTF ?????????????????? AnimationMixer ?????? UE Sequencer ???
+- `viewer.extensions.getAnimations(entityId)`：返回模型实体的 glTF 动画片段，供场景配置包用 AnimationMixer 在实体上驱动 UE Sequencer 序列。
 
 ## 0.7.7
 

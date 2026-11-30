@@ -1,6 +1,6 @@
 {
   "name": "@twin/web-sdk",
-  "version": "0.7.8",
+  "version": "0.7.9",
   "description": "Twin 3D Web SDK: render a published case by delivery code and build business features on top of the viewer API. Includes the scene AI agent (@twin/web-sdk/agent).",
   "license": "UNLICENSED",
   "main": "./dist/twin-web-sdk.cjs.js",
