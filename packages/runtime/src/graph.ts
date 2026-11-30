@@ -285,6 +285,7 @@ export class SceneGraph {
   private readonly forcedStandalone = new Set<THREE.Object3D>();
   /** Something that casts shadows moved / appeared / disappeared since the last consumeShadowDirty(). */
   private shadowDirty = true;
+  private casterMoved = false;
   private visibleCount = -1;
 
   constructor(readonly document: SceneDocument, assets: Map<string, LoadedAsset>, options: { autoInstancing?: boolean } = {}) {
@@ -496,6 +497,8 @@ export class SceneGraph {
         matrices.set(elements, offset);
         this.bvh.invalidate(index);
         moved = true;
+        // Only moved shadow casters invalidate the shadow maps (indoor parts under a roof often do not cast).
+        if (object.castShadow) this.casterMoved = true;
         const draw = this.trackedDraw[index];
         if (draw) draw.batch!.mesh.setInstanceTransform(draw.batchId, matrix);
         break;
@@ -510,8 +513,9 @@ export class SceneGraph {
    */
   prepareRender(): void {
     this.preparePicking();
-    // Every frame (not only at pick time): moved meshes must refresh the shadow maps.
-    if (this.refreshBounds()) this.shadowDirty = true;
+    // Every frame (not only at pick time): moved casters must refresh the shadow maps.
+    this.refreshBounds();
+    if (this.casterMoved) { this.shadowDirty = true; this.casterMoved = false; }
     const stamp = ++this.visibleStamp;
     let visibleCount = 0;
     this.root.traverseVisible(object => {
@@ -593,13 +597,16 @@ export class SceneGraph {
       this.shadowDirty = true;
     }
     let changed = false;
+    let casts = false;
     for (let i = 0; i < members.length; i++) {
       const member = members[i];
       // Tinted (own material copy), outlined or re-materialised members are drawn by themselves.
       const alone = member.material !== mesh.material || this.forcedStandalone.has(member);
       const layer = alone ? 0 : PROXY_LAYER;
       if (member.layers.mask >>> 0 !== ((1 << layer) >>> 0)) { member.layers.set(layer); this.shadowDirty = true; }
-      const visible = !alone && !!member.parent && (member as Stamped)[VISIBLE_STAMP] === stamp ? 1 : 0;
+      // userData.twinCulled: an extension culls the member (e.g. indoor parts while the roof hides them).
+      const visible = !alone && !!member.parent && (member as Stamped)[VISIBLE_STAMP] === stamp && member.userData.twinCulled !== true ? 1 : 0;
+      if (visible && member.castShadow) casts = true;
       const offset = i * 16;
       if (visible) {
         const elements = member.matrixWorld.elements;
@@ -612,6 +619,8 @@ export class SceneGraph {
       }
       shown[i] = visible;
     }
+    // The instance casts only while a shown member does (extensions turn off shadows of indoor / small members).
+    if (mesh.castShadow !== casts) { mesh.castShadow = casts; this.shadowDirty = true; }
     if (!changed) return;
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();

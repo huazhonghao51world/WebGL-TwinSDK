@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.11
+
+（0.7.10 发布时构建失败，包内仍是 0.7.9 的代码，请勿使用。）
+
+- 阴影刷新限频：移动的投影物体、扩展调用 `updateShadows()` 时，阴影图最多 10 Hz 重绘（低配 0.5 Hz），不再每帧整图重绘。只有投影物体移动才标记阴影过期。
+- 自动实例化成员支持 `userData.twinCulled = true` 剔除；实例的投影随成员的 `castShadow` 变化（扩展可关掉室内、小物体投影）。
+
 ## 0.7.9
 
 - 修复骨骼动画错乱：POI 图标上传直接调用 `gl.pixelStorei(UNPACK_FLIP_Y_WEBGL, true)`，绕过 three 的状态缓存，之后骨骼矩阵 DataTexture 上传被上下翻转，蒙皮网格（机械臂等）用错骨骼矩阵。改为经 `renderer.state.pixelStorei` 设置。

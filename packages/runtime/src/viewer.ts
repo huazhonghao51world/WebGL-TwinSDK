@@ -239,7 +239,8 @@ export class TwinViewer {
         }
         return result;
       },
-      requestShadows: () => { this.renderer.shadowMap.needsUpdate = true; },
+      // Throttled with the graph's own changes (updateShadowPolicy): extensions that move casters call this every frame.
+      requestShadows: () => { if (this.shadowPolicyOwned) this.shadowPending = true; else this.renderer.shadowMap.needsUpdate = true; },
       animations: entityId => {
         this.ready();
         const entity = this.document?.entities.find(item => item.entityId === entityId);
@@ -1316,15 +1317,15 @@ export class TwinViewer {
     });
     const animating = this.playback.state.playing || !!this.cuts;
     const now = performance.now();
-    // Moving casters (always-on production line) would otherwise redraw every shadow map every frame.
-    // Low-end GPUs redraw them at most every 2 s (one pass per light over the whole scene stalls the driver).
-    const interval = compact ? 2000 : 200;
+    // Moving casters (always-on production line, scene-package sequences) would otherwise redraw every shadow map
+    // every frame: at most 10 Hz; low-end GPUs at most every 2 s (one pass per light over the whole scene stalls the driver).
+    const interval = compact ? 2000 : 100;
     const due = now - this.lastShadowAt >= interval;
-    if (signature !== this.shadowSignature || (graphDirty && (!animating || due)) || (animating && due)) {
+    if (signature !== this.shadowSignature || ((graphDirty || this.shadowPending || animating) && due)) {
       shadowMap.needsUpdate = true;
       this.lastShadowAt = now;
+      this.shadowPending = false;
     } else if (graphDirty) this.shadowPending = true;
-    if (this.shadowPending && !animating) { shadowMap.needsUpdate = true; this.shadowPending = false; this.lastShadowAt = now; }
     this.shadowSignature = signature;
   }
   /**
